@@ -1,0 +1,12 @@
+/home/soloz35/.config/amane/target/debug/deps/vello-9cfc7d387ff10b35.d: /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/lib.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/debug.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/recording.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/render.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/scene.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/shaders.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/util.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/wgpu_engine.rs
+
+/home/soloz35/.config/amane/target/debug/deps/libvello-9cfc7d387ff10b35.rmeta: /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/lib.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/debug.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/recording.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/render.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/scene.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/shaders.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/util.rs /home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/wgpu_engine.rs
+
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/lib.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/debug.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/recording.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/render.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/scene.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/shaders.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/util.rs:
+/home/soloz35/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/vello-0.11.0/src/wgpu_engine.rs:
