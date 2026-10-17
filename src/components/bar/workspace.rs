@@ -1,8 +1,6 @@
+use amane::{Center, Color, Monitor, Parent, Rectangle, Row, Service, Text, Workspace, Workspaces};
 
-use amane::{
-    Center, Color, Monitor, Parent, Rectangle, Row, Text, Workspace, Workspaces, Service
-};
-
+use super::left::*;
 use crate::theme::colour::ThemeMode;
 
 pub fn view(monitor: &Monitor) -> Rectangle {
@@ -12,10 +10,7 @@ pub fn view(monitor: &Monitor) -> Rectangle {
     let current = workspaces
         .list()
         .into_iter()
-        .find(|workspace| {
-            workspace.output() == Some(monitor.name.as_str())
-                && workspace.focused()
-        });
+        .find(|workspace| workspace.output() == Some(monitor.name.as_str()) && workspace.focused());
 
     let Some(workspace) = current else {
         return Rectangle::new()
@@ -27,8 +22,8 @@ pub fn view(monitor: &Monitor) -> Rectangle {
     let id = workspace.id();
 
     Rectangle::new()
-        .width(120.0)
-        .height(38.0)
+        .width(WORKSPACE_SIZE.0)
+        .height(WORKSPACE_SIZE.1)
         .radius(18.0)
         .align_child(Center, Center)
         .fill(theme.colours.background.as_str())
@@ -81,9 +76,9 @@ fn button(workspace: &Workspace) -> Rectangle {
             if id < 1 {
                 return;
             }
-        
+
             let dispatcher = format!("hl.dsp.focus({{ workspace = 1 }})");
-        
+
             if let Err(error) = std::process::Command::new("hyprctl")
                 .args(["dispatch", dispatcher.as_str()])
                 .spawn()
@@ -94,11 +89,7 @@ fn button(workspace: &Workspace) -> Rectangle {
         .child(Text::new(index.to_string()).color(Color::WHITE))
 }
 
-fn navigation_button(
-    label: &str,
-    target_id: i64,
-    fill: &str,
-) -> Rectangle {
+fn navigation_button(label: &str, target_id: i64, fill: &str) -> Rectangle {
     let label = label.to_owned();
     let fill = fill.to_owned();
 

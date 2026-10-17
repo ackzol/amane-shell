@@ -1,4 +1,4 @@
 // src/panels/mod.rs
-pub mod quick_settings;
+pub mod system;
 // pub mod launcher;
 // pub mod calendar;

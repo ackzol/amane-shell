@@ -1,42 +1,60 @@
-
-use std::time::Duration;
-
-use amane::Size::Parent;
-use amane::{Center, Color, Monitor, Pointer, Rectangle, Service, Text};
-
-use crate::panels::quick_settings;
+use super::left::SYSTEM_SIZE;
 use crate::theme::colour::ThemeMode;
 
-/// Reactive state for the Quick Settings layer window.
-pub struct QuickSettingsState {
-    pub open: bool,
+use amane::{Center, Color, Monitor, Pointer, Rectangle, Service, Text};
+use std::time::Duration;
+
+pub struct System {
+    pub panel: bool,
 }
 
-impl Service for QuickSettingsState {
+impl Service for System {
     fn new() -> Self {
-        Self { open: false }
+        Self { panel: false }
     }
 
-    // This state changes only when the user clicks the panel button.
     fn interval() -> Duration {
         Duration::from_secs(3600)
     }
 }
 
-pub fn view() -> Rectangle {
-    let theme = ThemeMode::new();
+impl System {
+    pub const fn new() -> Self {
+        Self { panel: false }
+    }
 
-    Rectangle::new()
-        .width(35.0)
-        .height(35.0)
-        .fill(theme.colours.surface.as_str())
-        .radius(24.0)
-        .padding(8.0)
-        .align_child(Center, Center)
-        .cursor(Pointer)
-        .on_click(|_| {
-            let mut state = QuickSettingsState::write();
-            state.open = !state.open;
-        })
-        .child(Text::new("i").color(Color::WHITE))
+    /// Toggle Quick Settings visibility.
+    pub fn toggle() {
+        let mut state = Self::write();
+        state.panel = !state.panel;
+    }
+
+    /// Return the current visibility state.
+    pub fn is_open() -> bool {
+        Self::read().panel
+    }
+
+    /// Build the System button.
+    pub fn view(&self, _monitor: &Monitor) -> Rectangle {
+        let theme = ThemeMode::new();
+
+        Rectangle::new()
+            .width(SYSTEM_SIZE.0)
+            .height(SYSTEM_SIZE.1)
+            .fill(theme.colours.surface.as_str())
+            .radius(24.0)
+            .padding(8.0)
+            .align_child(Center, Center)
+            .cursor(Pointer)
+            .on_click(|_| {
+                Self::toggle();
+            })
+            .child(Text::new("i").color(Color::WHITE))
+    }
+}
+
+impl Default for System {
+    fn default() -> Self {
+        Self::new()
+    }
 }
