@@ -1,7 +1,6 @@
 use crate::components::bar::{left::LeftSection};
 use crate::overlay::{Region, RegionMargin};
 use crate::theme::colour::ThemeMode;
-
 use amane::{
     Align, Center, Full, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle, Row,
     Stack, Start, Vertical, Zone, children,

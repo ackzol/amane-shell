@@ -1,4 +1,6 @@
-use amane::{Monitor, Row};
+// ./amane/src/components/bar/left.rs
+
+use amane::{Monitor, Row, Rectangle};
 
 use crate::{Bar, overlay::{Region, RegionMargin}};
 
@@ -50,7 +52,7 @@ impl LeftSection {
         self.positions(parent)[index]
     }
     
-        /// Returns widget positions relative to the bar.
+    /// Returns widget positions relative to the bar.
     pub fn bar_positions(&self) -> [Region; 3] {
         self.positions(Bar::new().region())
     }
@@ -64,6 +66,7 @@ impl LeftSection {
         ])
         .gap(COMPONENT_GAP)
     }
+
 }
 
 impl Default for LeftSection {

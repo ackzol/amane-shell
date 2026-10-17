@@ -1,5 +1,5 @@
+/// ./amane/src/overlay/region.rs
 /// Geometry helpers for positioning floating panels and child widgets.
-///
 /// Coordinates use monitor-local logical pixels, with (0, 0) at the
 /// monitor's top-left corner.
 #[derive(Debug, Clone, Copy, PartialEq)]
