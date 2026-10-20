@@ -60,7 +60,7 @@ impl LeftSection {
     /// Builds the left section.
     pub fn view(&self, monitor: &Monitor) -> Row {
         Row::new(vec![
-            Box::new(About::new().view()),
+            Box::new(About::new().view(monitor)),
             Box::new(workspace::view(monitor)),
             Box::new(System::new().view(monitor)),
         ])

@@ -17,8 +17,7 @@ use crate::{
 fn main() {
     App::new()
         .window_per_monitor(|monitor| {
-            Panel::default()
-                .view(monitor)
+            Panel::view(monitor)
         })
         .window_per_monitor(screenmask::view)
         .window_per_monitor(|monitor| Bar::new().view(monitor))

@@ -31,30 +31,52 @@ impl System {
         Self { panel: false }
     }
 
+    /// Toggle the system panel.
     pub fn toggle(monitor: &Monitor) {
         let is_open = {
             let mut state = Self::write();
             state.panel = !state.panel;
             state.panel
-        }; // Release the write guard here.
-    
+        };
+
         println!("System panel open: {is_open}");
-    
-        Panel::default()
-            .visible(is_open)
-            .layer(Self::new().region(), Self::new().layer())
-            .view(monitor);
+
+        // Calculate the panel anchor from its position in the bar.
+        let anchor = Self::new().region();
+
+        Panel::new()
+           .id("system-panel")
+           .with_size(360.0, 420.0)
+           .with_anchor(Region::new(202.0, 12.5, 35.0, 35.0))
+           .visible(true);
+            .with_widgets(|| {
+                    let widgets: Vec<Box<dyn Widget>> = vec![
+                        Box::new(
+                            Rectangle::new()
+                                .width(100.0)
+                                .height(40.0)
+                        ),
+                    ];
+            
+                    widgets
+                });
+            
+
+        // Important:
+        // The returned LayerWindow must be registered with your application
+        // or updated through your existing window-management mechanism.
+        // Creating it here alone may not display a new window.
     }
-    
+
     pub fn is_open() -> bool {
         Self::read().panel
     }
 
-
+    /// The system icon shown in the bar.
     pub fn view(&self, monitor: &Monitor) -> Rectangle {
         let theme = ThemeMode::new();
         let monitor = monitor.clone();
-        
+
         Rectangle::new()
             .width(SYSTEM_SIZE.0)
             .height(SYSTEM_SIZE.1)
@@ -67,13 +89,19 @@ impl System {
             .child(Text::new("i").color(Color::WHITE))
     }
 
+    /// Position of the panel relative to the system icon.
     fn region(&self) -> Region {
-        LeftSection::new().position(crate::bar::Bar::new().region(), LeftWidget::System)
+        LeftSection::new().position(
+            crate::bar::Bar::new().region(),
+            LeftWidget::System,
+        )
     }
 
-    /// Return the panel content as a widget.
+    /// Panel contents.
     pub fn layer(&self) -> impl Widget + 'static {
-        Column::new(vec![Box::new(Text::new("System Settings"))])
+        Column::new(vec![
+            Box::new(Text::new("System Settings")),
+        ])
     }
 }
 

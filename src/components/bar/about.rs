@@ -1,91 +1,108 @@
+
 // src/components/bar/about.rs
 
-use super::left::*;
-
-use crate::service::system;
-use crate::theme::colour::ThemeMode;
-
-use amane::{Center, Column, Color, LayerWindow,Padding, Monitor, Pointer, Rectangle, Service, Text};
-
-use std::time::Duration;
 use super::left::{LeftSection, LeftWidget, ABOUT_SIZE};
 
 use crate::overlay::Region;
 use crate::panels::Panel;
+use crate::service::system;
+use crate::theme::colour::ThemeMode;
 
+use amane::{
+   Center, Color, Column, LayerWindow, Monitor, Pointer, Rectangle, Service, Text, Widget,
+};
 
+use std::time::Duration;
 
 pub struct About {
-    panel:bool,
+   pub panel: bool,
 }
 
 impl Service for About {
-    fn new() -> Self {
-        Self { panel: false }
-    }
-    fn interval() -> Duration {
-        Duration::from_secs(3600)
-    }
+   fn new() -> Self {
+       Self { panel: false }
+   }
+
+   fn interval() -> Duration {
+       Duration::from_secs(3600)
+   }
 }
 
-
 impl About {
-    pub fn new() -> Self {
-        <Self as Service>::new()
-    }
+   pub const fn new() -> Self {
+       Self { panel: false }
+   }
 
-    pub fn toggle() {
-        let mut state = Self::write();
-        state.panel = !state.panel;
-    }
+   /// Toggle the About panel.
+   pub fn toggle(monitor: &Monitor) {
+       let is_open = {
+           let mut state = Self::write();
+           state.panel = !state.panel;
+           state.panel
+       };
 
-    pub fn is_open() -> bool {
-        Self::read().panel
-    }
-    
-    pub fn view(&self) -> Rectangle {
-        let theme = ThemeMode::new();
-        Rectangle::new()
-            .width(ABOUT_SIZE.0)
-            .height(ABOUT_SIZE.1)
-            .fill(theme.colours.background.as_str())
-            .radius(48.0)
-            .padding(Padding {
-                top: 0.0,
-                right: 6.0,
-                bottom: 0.0,
-                left: 0.0,
-            })
-            .align_child(Center, Center)
-            .child(
-                Text::new(format!("{}", system::System::new().distro_icon()))
-                    .size(18.0)
-                    .font("Symbols Nerd Font")
-                    .color(Color::WHITE),
-            )
-            .on_click(move |_| {
-                Self::toggle();
-            })
-    }
+       println!("About panel open: {is_open}");
 
-    fn region(&self) -> Region {
-        LeftSection::new().position(
-            crate::bar::Bar::new().region(),
-            LeftWidget::System,
-        )
-    }
+       let anchor = Self::new().region();
 
-    pub fn panel(&self, monitor: &Monitor) -> LayerWindow {
-        let Content: Column = Column::new(vec![Box::new(Text::new("Teaklkdhiug")),]);
-        Panel::new(Some(370.0), Some(450.0))
-            .visible(Self::is_open())
-            .layer(self.region(),Content)
-            .view(monitor)
-    }
+       /*  let _window = Panel::new()
+           .with_size(370.0, 450.0)
+           .with_anchor(anchor)
+           .with_visible(is_open)
+           .add_layer(Self::new().layer())
+           .view(monitor);
+        */
+
+       // Register or update the returned LayerWindow through
+       // your application's existing window-management mechanism.
+   }
+
+   /// Whether the About panel is open.
+   pub fn is_open() -> bool {
+       Self::read().panel
+   }
+
+   /// About icon displayed in the bar.
+   pub fn view(&self, monitor: &Monitor) -> Rectangle {
+       let theme = ThemeMode::new();
+       let monitor = monitor.clone();
+
+       Rectangle::new()
+           .width(ABOUT_SIZE.0)
+           .height(ABOUT_SIZE.1)
+           .fill(theme.colours.background.as_str())
+           .radius(48.0)
+           .padding(6.0)
+           .align_child(Center, Center)
+           .cursor(Pointer)
+           .on_click(move |_| Self::toggle(&monitor))
+           .child(
+               Text::new(format!("{}", system::System::new().distro_icon()))
+                   .size(18.0)
+                   .font("Symbols Nerd Font")
+                   .color(Color::WHITE),
+           )
+   }
+
+   /// Position of the About panel relative to its bar icon.
+   fn region(&self) -> Region {
+       LeftSection::new().position(
+           crate::bar::Bar::new().region(),
+           LeftWidget::System,
+       )
+   }
+
+   /// Contents of the About panel.
+   pub fn layer(&self) -> impl Widget + 'static {
+       Column::new(vec![
+           Box::new(Text::new("About")),
+           Box::new(Text::new("Teaklkdhiug")),
+       ])
+   }
 }
 
 impl Default for About {
-    fn default() -> Self {
-        Self::new()
-    }
+   fn default() -> Self {
+       Self::new()
+   }
 }
