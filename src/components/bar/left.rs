@@ -1,8 +1,11 @@
 // ./amane/src/components/bar/left.rs
 
-use amane::{Monitor, Row, Rectangle};
+use amane::{Monitor, Rectangle, Row};
 
-use crate::{Bar, overlay::{Region, RegionMargin}};
+use crate::{
+    Bar,
+    overlay::{Region, RegionMargin},
+};
 
 use super::{about::About, system::System, workspace};
 
@@ -31,27 +34,24 @@ impl LeftSection {
     }
 
     pub fn positions(&self, parent: Region) -> [Region; 3] {
-            parent
-                .inset(CONTENT_PADDING)
-                .horizontal_children(
-                    &[ABOUT_SIZE, WORKSPACE_SIZE, SYSTEM_SIZE],
-                    COMPONENT_GAP,
-                )
-                .try_into()
-                .expect("Expected exactly three widget regions")
-        }
-    
-        /// Returns the expected region of a widget.
+        parent
+            .inset(CONTENT_PADDING)
+            .horizontal_children(&[ABOUT_SIZE, WORKSPACE_SIZE, SYSTEM_SIZE], COMPONENT_GAP)
+            .try_into()
+            .expect("Expected exactly three widget regions")
+    }
+
+    /// Returns the expected region of a widget.
     pub fn position(&self, parent: Region, widget: LeftWidget) -> Region {
         let index = match widget {
             LeftWidget::About => 0,
             LeftWidget::Workspace => 1,
             LeftWidget::System => 2,
         };
-    
+
         self.positions(parent)[index]
     }
-    
+
     /// Returns widget positions relative to the bar.
     pub fn bar_positions(&self) -> [Region; 3] {
         self.positions(Bar::new().region())
@@ -66,7 +66,6 @@ impl LeftSection {
         ])
         .gap(COMPONENT_GAP)
     }
-
 }
 
 impl Default for LeftSection {
@@ -120,10 +119,7 @@ mod tests {
         let regions = section.positions(parent);
 
         assert_eq!(section.position(parent, LeftWidget::About), regions[0]);
-        assert_eq!(
-            section.position(parent, LeftWidget::Workspace),
-            regions[1]
-        );
+        assert_eq!(section.position(parent, LeftWidget::Workspace), regions[1]);
         assert_eq!(section.position(parent, LeftWidget::System), regions[2]);
     }
 }

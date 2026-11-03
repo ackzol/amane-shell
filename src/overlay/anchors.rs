@@ -34,6 +34,10 @@ impl AnchorRegistry {
         self.regions.get(&id).copied()
     }
 
+    pub fn contains(&self, id: AnchorId) -> bool {
+        self.regions.contains_key(&id)
+    }
+
     /// Removes a registered region.
     pub fn remove(&mut self, id: AnchorId) -> Option<Region> {
         self.regions.remove(&id)
@@ -61,5 +65,74 @@ impl AnchorRegistry {
     /// Clears all registered regions.
     pub fn clear(&mut self) {
         self.regions.clear();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_region() -> Region {
+        Region::new(10.0, 20.0, 100.0, 50.0)
+    }
+
+    #[test]
+    fn register_and_get_region() {
+        let mut registry = AnchorRegistry::new();
+        let region = sample_region();
+
+        registry.register(AnchorId::Bar, region);
+
+        assert_eq!(registry.get(AnchorId::Bar), Some(region));
+    }
+
+    #[test]
+    fn register_replaces_existing_region() {
+        let mut registry = AnchorRegistry::new();
+
+        registry.register(AnchorId::Bar, sample_region());
+
+        let updated = Region::new(20.0, 30.0, 200.0, 60.0);
+        registry.register(AnchorId::Bar, updated);
+
+        assert_eq!(registry.get(AnchorId::Bar), Some(updated));
+        assert_eq!(registry.len(), 1);
+    }
+
+    #[test]
+    fn update_only_changes_registered_regions() {
+        let mut registry = AnchorRegistry::new();
+        let updated = Region::new(20.0, 30.0, 200.0, 60.0);
+
+        assert!(!registry.update(AnchorId::Bar, updated));
+
+        registry.register(AnchorId::Bar, sample_region());
+
+        assert!(registry.update(AnchorId::Bar, updated));
+        assert_eq!(registry.get(AnchorId::Bar), Some(updated));
+    }
+
+    #[test]
+    fn remove_returns_registered_region() {
+        let mut registry = AnchorRegistry::new();
+        let region = sample_region();
+
+        registry.register(AnchorId::Bar, region);
+
+        assert_eq!(registry.remove(AnchorId::Bar), Some(region));
+        assert!(!registry.contains(AnchorId::Bar));
+    }
+
+    #[test]
+    fn clear_removes_all_regions() {
+        let mut registry = AnchorRegistry::new();
+
+        registry.register(AnchorId::Bar, sample_region());
+        registry.register(AnchorId::System, sample_region());
+
+        registry.clear();
+
+        assert!(registry.is_empty());
+        assert_eq!(registry.len(), 0);
     }
 }

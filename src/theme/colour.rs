@@ -54,6 +54,19 @@ pub struct ThemeMode {
     pub colours: ColourScheme,
 }
 
+fn fade_hex(hex: &str, fade: f32) -> String {
+    let h = hex.trim_start_matches('#');
+
+    let (rgb, alpha) = match h.len() {
+        6 => (&h[..6], 255u8),
+        8 => (&h[..6], u8::from_str_radix(&h[6..8], 16).unwrap_or(255)),
+        _ => return hex.to_owned(),
+    };
+
+    let alpha = (alpha as f32 * fade.clamp(0.0, 1.0)).round() as u8;
+    format!("#{rgb}{alpha:02X}")
+}
+
 impl ColourScheme {
     pub fn dark() -> Self {
         Self {
@@ -119,6 +132,17 @@ impl ColourScheme {
             error: "#B91C1C".into(),
             info: "#0369A1".into(),
         }
+    }
+
+    pub fn faded(&self, fade: f32) -> Self {
+        let mut scheme = self.clone();
+
+        scheme.background = fade_hex(&self.background, fade);
+        scheme.surface = fade_hex(&self.surface, fade);
+        scheme.surface_variant = fade_hex(&self.surface_variant, fade);
+        scheme.border = fade_hex(&self.border, fade);
+
+        scheme
     }
 }
 

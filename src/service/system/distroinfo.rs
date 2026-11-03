@@ -1,4 +1,3 @@
-
 use std::fs;
 use std::path::Path;
 
@@ -62,52 +61,34 @@ impl DistroFromKernel {
         let family = id_like.to_ascii_lowercase();
 
         match id.as_str() {
-            "ubuntu" | "linuxmint" | "pop" | "elementary" => {
-                Self::Ubuntu
-            }
+            "ubuntu" | "linuxmint" | "pop" | "elementary" => Self::Ubuntu,
             "knoppix" => Self::Knoppix,
             "debian" | "raspbian" => Self::Debian,
-            "arch" | "manjaro" | "endeavouros" | "artix" => {
-                Self::ArchLinux
-            }
+            "arch" | "manjaro" | "endeavouros" | "artix" => Self::ArchLinux,
             "fedora" => Self::Fedora,
-            "rhel" | "redhat" | "centos" | "rocky"
-            | "almalinux" | "ol" => Self::RHEL,
-            "opensuse" | "opensuse-leap" | "opensuse-tumbleweed"
-            | "sles" | "sled" => Self::OpenSUSE,
+            "rhel" | "redhat" | "centos" | "rocky" | "almalinux" | "ol" => Self::RHEL,
+            "opensuse" | "opensuse-leap" | "opensuse-tumbleweed" | "sles" | "sled" => {
+                Self::OpenSUSE
+            }
             "mandriva" | "mageia" | "rosa" => Self::Mandriva,
             "gentoo" | "funtoo" => Self::Gentoo,
             _ => {
                 // Fallback for derivatives with an unfamiliar ID.
                 let families: Vec<&str> = family.split_whitespace().collect();
 
-                if families.iter().any(|v| {
-                    matches!(*v, "ubuntu")
-                }) {
+                if families.iter().any(|v| matches!(*v, "ubuntu")) {
                     Self::Ubuntu
-                } else if families.iter().any(|v| {
-                    matches!(*v, "debian")
-                }) {
+                } else if families.iter().any(|v| matches!(*v, "debian")) {
                     Self::Debian
-                } else if families.iter().any(|v| {
-                    matches!(*v, "arch")
-                }) {
+                } else if families.iter().any(|v| matches!(*v, "arch")) {
                     Self::ArchLinux
-                } else if families.iter().any(|v| {
-                    matches!(*v, "fedora")
-                }) {
+                } else if families.iter().any(|v| matches!(*v, "fedora")) {
                     Self::Fedora
-                } else if families.iter().any(|v| {
-                    matches!(*v, "rhel" | "centos")
-                }) {
+                } else if families.iter().any(|v| matches!(*v, "rhel" | "centos")) {
                     Self::RHEL
-                } else if families.iter().any(|v| {
-                    matches!(*v, "suse" | "opensuse")
-                }) {
+                } else if families.iter().any(|v| matches!(*v, "suse" | "opensuse")) {
                     Self::OpenSUSE
-                } else if families.iter().any(|v| {
-                    matches!(*v, "gentoo")
-                }) {
+                } else if families.iter().any(|v| matches!(*v, "gentoo")) {
                     Self::Gentoo
                 } else {
                     Self::Unknown
@@ -151,7 +132,6 @@ impl DistroFromKernel {
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -159,9 +139,7 @@ mod tests {
     #[test]
     fn detects_ubuntu() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "NAME=\"Ubuntu\"\nID=ubuntu\n"
-            ),
+            DistroFromKernel::from_os_release_str("NAME=\"Ubuntu\"\nID=ubuntu\n"),
             DistroFromKernel::Ubuntu
         );
     }
@@ -169,9 +147,7 @@ mod tests {
     #[test]
     fn detects_arch_linux() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "NAME=\"Arch Linux\"\nID=arch\n"
-            ),
+            DistroFromKernel::from_os_release_str("NAME=\"Arch Linux\"\nID=arch\n"),
             DistroFromKernel::ArchLinux
         );
     }
@@ -179,9 +155,7 @@ mod tests {
     #[test]
     fn detects_debian() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "ID=debian\n"
-            ),
+            DistroFromKernel::from_os_release_str("ID=debian\n"),
             DistroFromKernel::Debian
         );
     }
@@ -189,9 +163,7 @@ mod tests {
     #[test]
     fn detects_fedora() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "ID=fedora\n"
-            ),
+            DistroFromKernel::from_os_release_str("ID=fedora\n"),
             DistroFromKernel::Fedora
         );
     }
@@ -199,9 +171,7 @@ mod tests {
     #[test]
     fn detects_opensuse_tumbleweed() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "ID=opensuse-tumbleweed\n"
-            ),
+            DistroFromKernel::from_os_release_str("ID=opensuse-tumbleweed\n"),
             DistroFromKernel::OpenSUSE
         );
     }
@@ -209,9 +179,7 @@ mod tests {
     #[test]
     fn detects_rhel_derivative() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "ID=rocky\nID_LIKE=\"rhel centos fedora\"\n"
-            ),
+            DistroFromKernel::from_os_release_str("ID=rocky\nID_LIKE=\"rhel centos fedora\"\n"),
             DistroFromKernel::RHEL
         );
     }
@@ -219,9 +187,7 @@ mod tests {
     #[test]
     fn detects_derivative_using_id_like() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "ID=my-custom-distro\nID_LIKE=\"arch\"\n"
-            ),
+            DistroFromKernel::from_os_release_str("ID=my-custom-distro\nID_LIKE=\"arch\"\n"),
             DistroFromKernel::ArchLinux
         );
     }
@@ -229,9 +195,7 @@ mod tests {
     #[test]
     fn unknown_distribution_is_safe() {
         assert_eq!(
-            DistroFromKernel::from_os_release_str(
-                "ID=my_unknown_distro\n"
-            ),
+            DistroFromKernel::from_os_release_str("ID=my_unknown_distro\n"),
             DistroFromKernel::Unknown
         );
     }
@@ -239,9 +203,7 @@ mod tests {
     #[test]
     fn missing_file_returns_unknown() {
         assert_eq!(
-            DistroFromKernel::from_os_release(
-                "/nonexistent/os-release"
-            ),
+            DistroFromKernel::from_os_release("/nonexistent/os-release"),
             DistroFromKernel::Unknown
         );
     }

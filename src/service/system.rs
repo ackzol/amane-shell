@@ -1,4 +1,3 @@
-
 /*
  * File: ./amane/src/service/system.rs
  *
@@ -9,7 +8,6 @@
  */
 
 pub mod distroinfo;
-
 
 pub use distroinfo::DistroFromKernel;
 

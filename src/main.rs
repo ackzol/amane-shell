@@ -3,24 +3,23 @@ mod components;
 mod overlay;
 mod panels;
 mod screenmask;
-mod theme;
-mod settings;
 mod service;
+mod settings;
+mod theme;
 
 use amane::*;
 
-use crate::{
-    bar::Bar,
-    panels::Panel,
-};
+use crate::{bar::Bar, components::bar::system::System, panels::Panels};
 
 fn main() {
     App::new()
-        .window_per_monitor(|monitor| {
-            Panel::view(monitor)
-        })
+        // Outside-click catcher
+        .window_per_monitor(|monitor| Panels::catcher(monitor))
+        // Screen mask
         .window_per_monitor(screenmask::view)
+        // Main bar
         .window_per_monitor(|monitor| Bar::new().view(monitor))
-        
+        // System panel
+        .window_per_monitor(System::window)
         .run();
 }
