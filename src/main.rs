@@ -1,25 +1,69 @@
-mod bar;
-mod components;
-mod overlay;
-mod panels;
-mod screenmask;
-mod service;
-mod settings;
-mod theme;
+use clap::{Parser, Subcommand};
 
-use amane::*;
+use amane_shell::{App, manage};
 
-use crate::{bar::Bar, components::bar::system::System, panels::Panels};
+#[derive(Parser)]
+#[command(
+    name = "amane",
+    version,
+    about = "Amane Desktop Environment"
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Start the Amane desktop environment.
+    Run,
+
+    /// Manage application configuration.
+    Config {
+        #[command(subcommand)]
+        command: ConfigCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum ConfigCommands {
+    /// Display the loaded configuration.
+    Show,
+
+    /// Validate the configuration file.
+    Validate,
+}
 
 fn main() {
-    App::new()
-        // Outside-click catcher
-        .window_per_monitor(|monitor| Panels::catcher(monitor))
-        // Screen mask
-        .window_per_monitor(screenmask::view)
-        // Main bar
-        .window_per_monitor(|monitor| Bar::new().view(monitor))
-        // System panel
-        .window_per_monitor(System::window)
-        .run();
+    let cli = Cli::parse();
+
+    match cli.command {
+        Some(Commands::Config { command }) => match command {
+            ConfigCommands::Show => {
+                match manage::config::load() {
+                    Ok(config) => println!("{config:#?}"),
+                    Err(error) => {
+                        eprintln!("Failed to load configuration: {error}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+
+            ConfigCommands::Validate => {
+                match manage::config::load() {
+                    Ok(_) => println!("Configuration is valid."),
+                    Err(error) => {
+                        eprintln!("Configuration error: {error}");
+                        std::process::exit(1);
+                    }
+                }
+            }
+        },
+
+        Some(Commands::Run) | None => {
+            App::load()
+                .expect("Failed to initialize Amane")
+                .run();
+        }
+    }
 }

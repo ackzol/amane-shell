@@ -22,25 +22,41 @@ impl Panels {
 
     /// Creates a transparent click-catcher layer.
     ///
-    /// The catcher is visible only while a panel is open.
-    /// Clicking outside the panel closes the active panel.
+    /// The catcher remains visible while an exit animation is running.
     pub fn catcher(monitor: &Monitor) -> LayerWindow {
         let active_panel = {
             let panels = Self::read();
 
-            let selected = panels
-                .open
-                .get(&panels.id)
-                .copied()
-                .unwrap_or(false)
-                .then_some(panels.id)
-                .filter(|&id| Self::is_visible_on(&panels, id, monitor));
+            let matches_monitor = panels.monitor.is_empty() || panels.monitor == monitor.name;
 
-            selected.or_else(|| {
-                panels.open.iter().find_map(|(&id, &is_open)| {
-                    (is_open && Self::is_visible_on(&panels, id, monitor)).then_some(id)
-                })
-            })
+            if !matches_monitor {
+                None
+            } else {
+                let is_active = |id: usize| {
+                    let is_open = panels.open.get(&id).copied().unwrap_or(false);
+
+                    let is_exiting = panels
+                        .motions
+                        .get(&id)
+                        .is_some_and(|motion| motion.is_exiting() && !motion.is_finished());
+
+                    is_open || is_exiting
+                };
+
+                if is_active(panels.id) {
+                    Some(panels.id)
+                } else {
+                    panels
+                        .open
+                        .iter()
+                        .find_map(|(&id, &is_open)| (is_open && is_active(id)).then_some(id))
+                        .or_else(|| {
+                            panels.motions.iter().find_map(|(&id, motion)| {
+                                (motion.is_exiting() && !motion.is_finished()).then_some(id)
+                            })
+                        })
+                }
+            }
         };
 
         let Some(panel_id) = active_panel else {
@@ -70,12 +86,13 @@ impl Panels {
         namespace: &'static str,
         monitor: &Monitor,
         margin: RegionMargin,
+        _frame: super::animation::AnimationFrame,
     ) -> LayerWindow {
         let position = Self::position(anchor, monitor, size.0, size.1, margin);
 
         LayerWindow::new()
-            .width(position.width)
-            .height(position.height)
+            .width(size.0)
+            .height(size.1)
             .layer(Layer::Overlay)
             .anchor_horizontal(Horizontal::Left)
             .anchor_vertical(Vertical::Top)

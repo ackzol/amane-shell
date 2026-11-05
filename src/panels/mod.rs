@@ -1,7 +1,6 @@
-// ./amane/src/panels/mod.rs
-
 mod actions;
-mod animation;
+pub mod animation;
+pub mod animations;
 mod position;
 mod state;
 mod window;
@@ -9,4 +8,5 @@ mod window;
 #[cfg(test)]
 mod tests;
 
+pub use animation::PanelAnimationConfig;
 pub use state::Panels;

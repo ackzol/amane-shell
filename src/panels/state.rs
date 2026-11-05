@@ -1,20 +1,27 @@
-/// src/panels/state.rs
 use std::{collections::HashMap, sync::OnceLock, time::Duration};
 
-use amane::{Animation, Monitor, Service};
+use amane::{Monitor, Service};
+
+use super::animation::{PanelAnimation, PanelAnimationConfig};
 
 const SERVICE_INTERVAL: Duration = Duration::from_secs(3600);
-pub(super) const PANEL_FADE_DURATION: Duration = Duration::from_millis(200);
 
 static PRIMARY_OUTPUT: OnceLock<String> = OnceLock::new();
 
 pub struct Panels {
     pub(super) id: usize,
+
     pub(super) open: HashMap<usize, bool>,
+
     pub(super) monitor: String,
+
     pub(super) armed: Option<&'static str>,
+
     pub(super) generation: u64,
-    pub(super) fades: HashMap<usize, Animation>,
+
+    pub(super) motions: HashMap<usize, PanelAnimation>,
+
+    pub(super) animation_configs: HashMap<usize, PanelAnimationConfig>,
 }
 
 impl Service for Panels {
@@ -25,7 +32,8 @@ impl Service for Panels {
             monitor: String::new(),
             armed: None,
             generation: 0,
-            fades: HashMap::new(),
+            motions: HashMap::new(),
+            animation_configs: HashMap::new(),
         }
     }
 
@@ -41,6 +49,7 @@ impl Panels {
 
     pub fn shown(id: usize, monitor: &Monitor) -> bool {
         let panels = Self::read();
+
         Self::is_visible_on(&panels, id, monitor)
     }
 
@@ -49,29 +58,23 @@ impl Panels {
     }
 
     pub fn focused_output() -> String {
-        let workspaces = amane::Workspaces::read();
-
-        workspaces
-            .list()
-            .iter()
-            .find(|workspace| workspace.focused())
-            .and_then(|workspace| workspace.output())
-            .map(str::to_owned)
-            .or_else(|| PRIMARY_OUTPUT.get().cloned())
-            .unwrap_or_default()
+        PRIMARY_OUTPUT.get().cloned().unwrap_or_default()
     }
 
-    pub fn set_primary_output(name: String) -> Result<(), String> {
-        PRIMARY_OUTPUT
-            .set(name)
-            .map_err(|_| "Primary output is already configured".to_owned())
+    pub fn set_primary_output(name: String) {
+        let _ = PRIMARY_OUTPUT.set(name);
     }
 
     pub(super) fn is_visible_on(panels: &Self, id: usize, monitor: &Monitor) -> bool {
         let is_open = panels.open.get(&id).copied().unwrap_or(false);
 
+        let is_exiting = panels
+            .motions
+            .get(&id)
+            .is_some_and(|motion| motion.is_exiting() && !motion.is_finished());
+
         let matches_monitor = panels.monitor.is_empty() || panels.monitor == monitor.name;
 
-        is_open && matches_monitor
+        (is_open || is_exiting) && matches_monitor
     }
 }

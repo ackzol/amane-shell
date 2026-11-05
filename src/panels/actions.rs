@@ -1,36 +1,49 @@
-/// src/panels/actions.rs
-use super::Panels;
-use amane::Service;
 use std::collections::HashMap;
+
+use amane::Service;
+
+use super::{Panels, animation::AnimationDirection};
 
 impl Panels {
     pub(super) fn advance_generation(panels: &mut Self) {
         panels.generation = panels.generation.wrapping_add(1);
     }
 
-    pub(super) fn select_panel(open: &mut HashMap<usize, bool>, selected_id: usize) -> bool {
-        let mut changed = false;
+    pub(super) fn select_panel(open: &mut HashMap<usize, bool>, selected_id: usize) -> Vec<usize> {
+        let mut closing = Vec::new();
 
         for (&id, is_open) in open.iter_mut() {
-            let should_open = id == selected_id;
-
-            if *is_open != should_open {
-                *is_open = should_open;
-                changed = true;
+            if id != selected_id && *is_open {
+                *is_open = false;
+                closing.push(id);
             }
         }
 
-        if !open.contains_key(&selected_id) {
-            open.insert(selected_id, true);
-            changed = true;
-        }
+        open.entry(selected_id).or_insert(false);
 
-        changed
+        closing
     }
 
+    /// Starts an animation or reverses an active animation.
+    fn transition(panels: &mut Self, id: usize, direction: AnimationDirection) {
+        if let Some(motion) = panels.motions.get_mut(&id) {
+            if !motion.is_finished() {
+                if motion.direction != direction {
+                    motion.reverse();
+                }
+
+                return;
+            }
+        }
+
+        Self::start_configured_motion(panels, id, direction);
+    }
+
+    /// Activates a panel and closes any other open panels.
     pub(super) fn activate(panels: &mut Self, id: usize, monitor: &str) {
-        let previous = panels.open.clone();
-        let open_changed = Self::select_panel(&mut panels.open, id);
+        let previously_open = panels.open.get(&id).copied().unwrap_or(false);
+
+        let closing = Self::select_panel(&mut panels.open, id);
 
         let monitor_changed = panels.monitor != monitor;
         let selection_changed = panels.id != id;
@@ -42,22 +55,30 @@ impl Panels {
         panels.id = id;
         panels.armed = None;
 
-        if open_changed {
-            Self::sync_fades(panels, &previous);
+        for panel_id in closing {
+            Self::transition(panels, panel_id, AnimationDirection::Out);
         }
 
-        if open_changed || monitor_changed || selection_changed {
+        if !previously_open {
+            panels.open.insert(id, true);
+
+            Self::transition(panels, id, AnimationDirection::In);
+        }
+
+        if !previously_open || monitor_changed || selection_changed {
             Self::advance_generation(panels);
         }
     }
 
+    /// Closes a panel with an exit animation.
     pub(super) fn close_panel(panels: &mut Self, id: usize) {
-        let previous = panels.open.clone();
         let changed = panels.open.get(&id).copied().unwrap_or(false);
 
         if changed {
             panels.open.insert(id, false);
-            Self::sync_fades(panels, &previous);
+
+            Self::transition(panels, id, AnimationDirection::Out);
+
             Self::advance_generation(panels);
         }
 
@@ -66,37 +87,42 @@ impl Panels {
         }
     }
 
+    /// Closes every currently open panel.
     pub(super) fn close_all_state(panels: &mut Self) {
-        let previous = panels.open.clone();
-        let mut changed = false;
+        let open_ids: Vec<usize> = panels
+            .open
+            .iter()
+            .filter_map(|(&id, &is_open)| is_open.then_some(id))
+            .collect();
 
-        for is_open in panels.open.values_mut() {
-            if *is_open {
-                *is_open = false;
-                changed = true;
-            }
+        if open_ids.is_empty() {
+            panels.armed = None;
+            return;
         }
 
-        if changed {
-            Self::sync_fades(panels, &previous);
-            Self::advance_generation(panels);
+        for id in open_ids {
+            panels.open.insert(id, false);
+
+            Self::transition(panels, id, AnimationDirection::Out);
         }
 
         panels.armed = None;
+
+        Self::advance_generation(panels);
     }
 
     pub fn show(id: usize, monitor: &str) {
         let mut panels = Self::write();
+
         Self::activate(&mut panels, id, monitor);
     }
 
     pub fn toggle(id: usize, monitor: &str) {
         let mut panels = Self::write();
 
-        let is_currently_shown = panels.open.get(&id).copied().unwrap_or(false)
-            && (panels.monitor.is_empty() || panels.monitor == monitor);
+        let is_open = panels.open.get(&id).copied().unwrap_or(false);
 
-        if is_currently_shown {
+        if is_open {
             Self::close_panel(&mut panels, id);
         } else {
             Self::activate(&mut panels, id, monitor);
@@ -105,21 +131,39 @@ impl Panels {
 
     pub fn close(id: usize) {
         let mut panels = Self::write();
+
         Self::close_panel(&mut panels, id);
     }
 
     pub fn close_all() {
         let mut panels = Self::write();
+
         Self::close_all_state(&mut panels);
     }
 
     pub fn ipc_show(id: usize) {
         let monitor = Self::focused_output();
+
+        if monitor.is_empty() {
+            return;
+        }
+
         Self::show(id, &monitor);
     }
 
     pub fn ipc_toggle(id: usize) {
         let monitor = Self::focused_output();
+
+        if monitor.is_empty() {
+            return;
+        }
+
         Self::toggle(id, &monitor);
+    }
+
+    pub fn set_animation(id: usize, config: super::animation::PanelAnimationConfig) {
+        let mut panels = Self::write();
+
+        Self::configure_animation(&mut panels, id, config);
     }
 }
