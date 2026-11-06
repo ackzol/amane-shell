@@ -1,0 +1,12 @@
+
+[package]
+name = "amane-panels"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Panel management and window lifecycle for Amane."
+
+[dependencies]
+amane = { path = "/home/soloz35/.cache/amane/library" }
+amane-service.workspace = true
+amane-theme.workspace = true

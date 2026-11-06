@@ -3,11 +3,7 @@ use clap::{Parser, Subcommand};
 use amane_shell::{App, manage};
 
 #[derive(Parser)]
-#[command(
-    name = "amane",
-    version,
-    about = "Amane Desktop Environment"
-)]
+#[command(name = "amane", version, about = "Amane Desktop Environment")]
 struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
@@ -39,31 +35,25 @@ fn main() {
 
     match cli.command {
         Some(Commands::Config { command }) => match command {
-            ConfigCommands::Show => {
-                match manage::config::load() {
-                    Ok(config) => println!("{config:#?}"),
-                    Err(error) => {
-                        eprintln!("Failed to load configuration: {error}");
-                        std::process::exit(1);
-                    }
+            ConfigCommands::Show => match manage::config::load() {
+                Ok(config) => println!("{config:#?}"),
+                Err(error) => {
+                    eprintln!("Failed to load configuration: {error}");
+                    std::process::exit(1);
                 }
-            }
+            },
 
-            ConfigCommands::Validate => {
-                match manage::config::load() {
-                    Ok(_) => println!("Configuration is valid."),
-                    Err(error) => {
-                        eprintln!("Configuration error: {error}");
-                        std::process::exit(1);
-                    }
+            ConfigCommands::Validate => match manage::config::load() {
+                Ok(_) => println!("Configuration is valid."),
+                Err(error) => {
+                    eprintln!("Configuration error: {error}");
+                    std::process::exit(1);
                 }
-            }
+            },
         },
 
         Some(Commands::Run) | None => {
-            App::load()
-                .expect("Failed to initialize Amane")
-                .run();
+            App::load().expect("Failed to initialize Amane").run();
         }
     }
 }

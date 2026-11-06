@@ -1,7 +1,34 @@
-[package]
-name = "amane-shell"
+
+[workspace]
+resolver = "2"
+members = [
+    ".",
+    "crates/amane-notification",
+    "crates/amane-panels",
+    "crates/amane-service",
+    "crates/amane-theme",
+]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+rust-version = "1.85"
+
+[workspace.dependencies]
+amane-panels = { path = "crates/amane-panels" }
+amane-service = { path = "crates/amane-service" }
+amane-theme = { path = "crates/amane-theme" }
+amane-launcher = { path = "crates/amane-launcher" }
+
+
+[package]
+name = "amane-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A modern, lightweight and extensible desktop environment."
+repository = "https://github.com/your-username/amane"
 
 [lib]
 name = "amane_shell"
@@ -12,20 +39,43 @@ name = "amane"
 path = "src/main.rs"
 
 [dependencies]
+amane-panels.workspace = true
+amane-service.workspace = true
+amane-theme.workspace = true
+
+# Amane UI framework
 amane = { path = "/home/soloz35/.cache/amane/library" }
+
+# CLI
 clap = { version = "4.6.7", features = ["derive"] }
+
+# Graphics and image processing
 color-thief = "0.2.2"
 image = "0.25.10"
+
+# Lua integration
 mlua = { version = "0.12.2", features = ["lua54", "serde", "serialize"] }
+
+# Filesystem monitoring
 notify = "8.2.1"
+
+# Serialization and configuration
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 toml = "1.1.8"
+rand = "0.10.3"
 
 [profile.dev]
+opt-level = 0
 debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 3
 debug = false
 incremental = false
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

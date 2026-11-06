@@ -98,6 +98,20 @@ pub enum EffectiveTheme {
     CustomShader,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WallpaperConfig {
+    pub folder: PathBuf,
+}
+
+impl Default for WallpaperConfig {
+    fn default() -> Self {
+        Self {
+            folder: PathBuf::from("~/Pictures/Wallpapers"),
+        }
+    }
+}
+
 // ============================================================
 // Root Configuration
 // ============================================================
@@ -112,6 +126,8 @@ pub struct Config {
     pub shader: ShaderConfig,
 
     pub appearance: AppearanceConfig,
+    
+    pub wallpaper: WallpaperConfig,
 
     pub keybinds: BTreeMap<String, String>,
 
@@ -125,6 +141,7 @@ impl Default for Config {
             animation: AnimationConfig::default(),
             shader: ShaderConfig::default(),
             appearance: AppearanceConfig::default(),
+            wallpaper: WallpaperConfig::default(),
             keybinds: BTreeMap::new(),
             monitors: Vec::new(),
         }
@@ -456,7 +473,7 @@ impl Config {
 // ============================================================
 
 /// Expands ~/ into the user's home directory.
-fn expand_path(path: &Path) -> PathBuf {
+pub(crate) fn expand_path(path: &Path) -> PathBuf {
     let value = path.to_string_lossy();
 
     if value == "~" {

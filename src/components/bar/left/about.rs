@@ -2,9 +2,9 @@
 
 use super::{ABOUT_SIZE, LeftSection, LeftWidget};
 
+use crate::core::service::system;
 use crate::overlay::Region;
 use crate::panels::Panels;
-use crate::core::service::system;
 use crate::theme::colour::ThemeMode;
 
 use amane::{

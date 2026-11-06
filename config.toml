@@ -6,127 +6,51 @@
 # Supported: hyprland, niri, sway
 compositor = "hyprland"
 
+# Configure your compositor settings here.
 
-# ============================================================
+# ==========================================
 # Animation
-# ============================================================
+# ==========================================
 
 [animation]
-
+# Enable or disable animations
 enabled = true
 
-# Supported presets:
-# NoAnimation
-# TiltInTR, TiltInTL, TiltInBR, TiltInBL
-# FadeIn, FadeInTop, FadeInBottom, FadeInLeft, FadeInRight
-# SlideInTop, SlideInBottom, SlideInLeft, SlideInRight
-# ScaleInCenter, ScaleInTop, ScaleInBottom
-# FlipInX, FlipInY
-# SwingInRight, BounceIn, RollIn, SwirlIn
+# Animation duration in milliseconds
+duration = 300
 
-preset = "TiltInBL"
-
-# Duration in milliseconds
-duration = 650
-
-
-# ============================================================
-# Shader Theme
-# ============================================================
+# ==========================================
+# Shader
+# ==========================================
 
 [shader]
-
-# Shader rendering switch
-# ShaderPreset / Shader = true
-# WallPaper / Solid = false
-use_shader = true
-
-# Supported:
-# ShaderPreset = Built-in WGSL shader
-# Shader       = Custom WGSL shader
-# WallPaper    = Wallpaper-based theme
-# Solid        = Solid Light/Dark theme
-
-type = "ShaderPreset"
-
-# Built-in shader selection:
-# Glass, Blur, Wave
-#
-# For custom shader:
-# shader = "Custom"
-
-shader = "Glass"
-
-# Supported: Light, Dark
-theme = "Dark"
-
-# Used only when type = "Shader" and shader = "Custom"
-# Supports ~ expansion
-
-# path = "~/.config/amane/shaders/glass.wgsl"
-
-# Shader opacity: 0.0 - 1.0
-opacity = 0.85
-
-# Background blur
-blur = true
-
-
-# ============================================================
-# Appearance
-# ============================================================
-
-[appearance]
-
-# Panel and window corner radius
-round = 20.0
-
-# Border thickness
-border_size = 1.0
-
-# Overall interface opacity: 0.0 - 1.0
-opacity = 1.0
-
-
-# ============================================================
-# Keybindings
-# ============================================================
-
-[keybinds]
-
-launcher = "Super+Space"
-system_panel = "Super+S"
-close_panel = "Escape"
-toggle_bar = "Super+B"
-
-
-# ============================================================
-# Monitor Configuration
-# ============================================================
-
-[[monitors]]
-
-name = "eDP-1"
-
-# Display scale
-scale = 1.0
-
-# Refresh rate in Hz
-refresh_rate = 144
-
+# Enable shader effects
 enabled = true
 
-# Optional monitor-specific opacity
-opacity = 1.0
+# ==========================================
+# Appearance
+# ==========================================
 
+[appearance]
+# UI appearance settings
+# Add properties matching your AppearanceConfig struct.
 
-# ============================================================
-# Additional Monitor Example
-# ============================================================
+# ==========================================
+# Wallpaper (WallX)
+# ==========================================
 
-# [[monitors]]
-# name = "HDMI-A-1"
-# scale = 1.0
-# refresh_rate = 60
-# enabled = true
-# opacity = 0.95
+[wallpaper]
+# Wallpaper directory
+folder = "~/Pictures/Wallpapers"
+
+# Include subdirectories when scanning
+recursive = false
+
+# ==========================================
+# Keybindings
+# ==========================================
+
+[keybinds]
+# Example keybindings
+toggle_launcher = "SUPER + SPACE"
+toggle_wallpaper = "SUPER + W"

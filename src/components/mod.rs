@@ -1,3 +1,6 @@
 pub mod bar;
-
-pub use bar::{left::{system::System,about::About,workspace::Workspace},center};
+pub mod wallx;
+pub use bar::{
+    center,
+    left::{about::About, system::System, workspace::Workspace},
+};

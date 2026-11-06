@@ -12,7 +12,7 @@ use crate::{
 };
 
 use about::About;
-use system::System; 
+use system::System;
 use workspace::Workspace;
 
 pub const COMPONENT_GAP: f32 = 8.0;

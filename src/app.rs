@@ -1,10 +1,11 @@
+
 use std::error::Error;
 
 use amane::App as AmaneApp;
 
 use crate::{
     bar::Bar,
-    components::System,
+    components::{System, wallx::WallX},
     core::{
         config::parser,
         service::{ConfigService, ConfigWatcher},
@@ -27,8 +28,8 @@ impl App {
             .map_err(|error| std::io::Error::other(error.to_string()))?;
 
         System::initialize();
+        WallX::initialize();
 
-        // Start watching TOML and Lua configuration files.
         ConfigWatcher::start()?;
 
         Ok(Self::new())
@@ -40,6 +41,8 @@ impl App {
             .window_per_monitor(screenmask::view)
             .window_per_monitor(|monitor| Bar::new().view(monitor))
             .window_per_monitor(System::window)
+            .window_per_monitor(WallX::window)
+            .ipc("WallX", WallX::ipc)
             .run();
     }
 }
