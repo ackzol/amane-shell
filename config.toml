@@ -41,10 +41,14 @@ enabled = true
 
 [wallpaper]
 # Wallpaper directory
-folder = "~/Pictures/Wallpapers"
+folder = "~/.wallpapers"
+layout = "grid"
 
-# Include subdirectories when scanning
-recursive = false
+# Used by Grid layout
+columns = 3
+
+# Space between wallpaper items
+item_spacing = 12.0
 
 # ==========================================
 # Keybindings

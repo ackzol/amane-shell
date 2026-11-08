@@ -1,11 +1,12 @@
+
 use amane::{
-    Color, Full, Horizontal, Layer, LayerWindow, Margin, Monitor, Parent, Rectangle, Service,
-    Vertical, Zone,
+    Color, Full, Horizontal, Layer, LayerWindow, Margin, Monitor, Parent,
+    Rectangle, Vertical, Zone,Service
 };
 
 use crate::overlay::{Region, RegionMargin};
 
-use super::Panels;
+use super::{Panels, animation::AnimationFrame};
 
 impl Panels {
     /// Creates an initially hidden layer window.
@@ -17,28 +18,41 @@ impl Panels {
             .space(Zone::Ignore)
             .namespace(namespace)
             .visible(false)
-            .child(Rectangle::new().width(Parent).height(Parent))
+            .child(
+                Rectangle::new()
+                    .width(Parent)
+                    .height(Parent),
+            )
     }
 
-    /// Creates a transparent click-catcher layer.
+    /// Creates a transparent click-catcher for the active panel.
     ///
-    /// The catcher remains visible while an exit animation is running.
+    /// The catcher remains active while an exit animation is running.
     pub fn catcher(monitor: &Monitor) -> LayerWindow {
         let active_panel = {
             let panels = Self::read();
 
-            let matches_monitor = panels.monitor.is_empty() || panels.monitor == monitor.name;
+            let matches_monitor = panels
+                .monitor
+                .as_deref()
+                .is_none_or(|name| name == monitor.name);
 
             if !matches_monitor {
                 None
             } else {
                 let is_active = |id: usize| {
-                    let is_open = panels.open.get(&id).copied().unwrap_or(false);
+                    let is_open = panels
+                        .open
+                        .get(&id)
+                        .copied()
+                        .unwrap_or(false);
 
                     let is_exiting = panels
                         .motions
                         .get(&id)
-                        .is_some_and(|motion| motion.is_exiting() && !motion.is_finished());
+                        .is_some_and(|motion| {
+                            motion.is_exiting() && !motion.is_finished()
+                        });
 
                     is_open || is_exiting
                 };
@@ -49,10 +63,14 @@ impl Panels {
                     panels
                         .open
                         .iter()
-                        .find_map(|(&id, &is_open)| (is_open && is_active(id)).then_some(id))
+                        .find_map(|(&id, &is_open)| {
+                            (is_open && is_active(id)).then_some(id)
+                        })
                         .or_else(|| {
                             panels.motions.iter().find_map(|(&id, motion)| {
-                                (motion.is_exiting() && !motion.is_finished()).then_some(id)
+                                (motion.is_exiting()
+                                    && !motion.is_finished())
+                                .then_some(id)
                             })
                         })
                 }
@@ -75,7 +93,9 @@ impl Panels {
                     .width(Parent)
                     .height(Parent)
                     .fill(Color::TRANSPARENT)
-                    .on_click(move |_| Self::close(panel_id)),
+                    .on_click(move |_| {
+                        Self::close(panel_id);
+                    }),
             )
     }
 
@@ -86,9 +106,15 @@ impl Panels {
         namespace: &'static str,
         monitor: &Monitor,
         margin: RegionMargin,
-        _frame: super::animation::AnimationFrame,
+        _frame: AnimationFrame,
     ) -> LayerWindow {
-        let position = Self::position(anchor, monitor, size.0, size.1, margin);
+        let position = Self::position(
+            anchor,
+            monitor,
+            size.0,
+            size.1,
+            margin,
+        );
 
         LayerWindow::new()
             .width(size.0)

@@ -7,6 +7,6 @@ license.workspace = true
 description = "Panel management and window lifecycle for Amane."
 
 [dependencies]
-amane = { path = "/home/soloz35/.cache/amane/library" }
+amane = { git = "https://github.com/MystiaFin/amane.git" }
 amane-service.workspace = true
 amane-theme.workspace = true

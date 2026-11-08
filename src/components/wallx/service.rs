@@ -140,15 +140,68 @@ impl WallX {
     }
 
     pub fn ipc(args: &[String]) -> String {
-        let Some(monitor) = args.first() else {
-            return "Usage: WallX <monitor-name>".into();
-        };
+        match args.first().map(String::as_str) {
+            Some("toggle") => {
+                let Some(monitor) = args.get(1) else {
+                    return "Usage: WallX toggle <monitor>".into();
+                };
 
-        Panels::toggle(WALLPAPER_PANEL_ID, monitor);
+                Panels::toggle(WALLPAPER_PANEL_ID, monitor);
 
-        format!("WallX toggled on {monitor}")
+                "WallX toggled.".into()
+            }
+
+            Some("open") => {
+                let Some(monitor) = args.get(1) else {
+                    return "Usage: WallX open <monitor>".into();
+                };
+
+                Panels::show(WALLPAPER_PANEL_ID, monitor);
+
+                "WallX opened.".into()
+            }
+
+            Some("close") => {
+                Panels::close(WALLPAPER_PANEL_ID);
+
+                "WallX closed.".into()
+            }
+
+            Some("next") => {
+                Self::dispatch(WallpaperEvent::Next);
+                "Wallpaper changed.".into()
+            }
+
+            Some("previous") => {
+                Self::dispatch(WallpaperEvent::Previous);
+                "Wallpaper changed.".into()
+            }
+
+            Some("random") => {
+                Self::dispatch(WallpaperEvent::Random);
+                "Random wallpaper selected.".into()
+            }
+
+            Some("reload") => match Self::load(None) {
+                Ok(()) => "Wallpapers reloaded.".into(),
+                Err(error) => format!("Failed to reload wallpapers: {error}"),
+            },
+
+            Some("status") => {
+                if Self::is_open() {
+                    "WallX is open.".into()
+                } else {
+                    "WallX is closed.".into()
+                }
+            }
+
+            _ => String::from(
+                "Usage: WallX <toggle|open|close|next|previous|random|reload|status>",
+            ),
+        }
     }
 }
+
 
 // --------------------------------------------------
 // Service

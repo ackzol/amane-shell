@@ -9,6 +9,7 @@ mod panels;
 mod screenmask;
 mod settings;
 mod theme;
+mod ipc;
 
 pub use app::App;
 
