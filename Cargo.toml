@@ -10,7 +10,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.01"
 edition = "2024"
 license = "MIT"
 rust-version = "1.85"
@@ -44,7 +44,7 @@ amane-service.workspace = true
 amane-theme.workspace = true
 
 # Amane UI framework
-amane = { path = "/home/soloz35/.cache/amane/library" }
+amane = { git = "https://github.com/MystiaFin/amane.git" }
 
 # CLI
 clap = { version = "4.6.7", features = ["derive"] }

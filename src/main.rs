@@ -1,28 +1,51 @@
+use std::process::ExitCode;
+
 use clap::{Parser, Subcommand};
 
-use amane_shell::{App, manage};
+use amane_shell::{app::App, manage};
+use std::os::unix::net::UnixStream;
+mod ipc;
 
-#[derive(Parser)]
-#[command(name = "amane", version, about = "Amane Desktop Environment")]
+// --------------------------------------------------
+// CLI
+// --------------------------------------------------
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "amane",
+    version,
+    about = "Amane Desktop Environment",
+    long_about = "Amane is a customizable desktop environment built with Rust."
+)]
 struct Cli {
     #[command(subcommand)]
-    command: Option<Commands>,
+    command: Option<Command>,
 }
 
-#[derive(Subcommand)]
-enum Commands {
+#[derive(Debug, Subcommand)]
+enum Command {
     /// Start the Amane desktop environment.
     Run,
 
-    /// Manage application configuration.
+    /// Manage Amane configuration.
     Config {
         #[command(subcommand)]
-        command: ConfigCommands,
+        command: ConfigCommand,
+    },
+
+    /// Communicate with a running Amane instance.
+    Ipc {
+        #[command(subcommand)]
+        command: IpcCommand,
     },
 }
 
-#[derive(Subcommand)]
-enum ConfigCommands {
+// --------------------------------------------------
+// Configuration Commands
+// --------------------------------------------------
+
+#[derive(Debug, Subcommand)]
+enum ConfigCommand {
     /// Display the loaded configuration.
     Show,
 
@@ -30,30 +53,85 @@ enum ConfigCommands {
     Validate,
 }
 
-fn main() {
-    let cli = Cli::parse();
+// --------------------------------------------------
+// IPC Commands
+// --------------------------------------------------
 
-    match cli.command {
-        Some(Commands::Config { command }) => match command {
-            ConfigCommands::Show => match manage::config::load() {
-                Ok(config) => println!("{config:#?}"),
-                Err(error) => {
-                    eprintln!("Failed to load configuration: {error}");
-                    std::process::exit(1);
-                }
-            },
+#[derive(Debug, Subcommand)]
+enum IpcCommand {
+    /// Execute a registered IPC handler.
+    Call {
+        /// Registered IPC handler name.
+        name: String,
 
-            ConfigCommands::Validate => match manage::config::load() {
-                Ok(_) => println!("Configuration is valid."),
-                Err(error) => {
-                    eprintln!("Configuration error: {error}");
-                    std::process::exit(1);
-                }
-            },
-        },
+        /// Arguments passed to the handler.
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        arguments: Vec<String>,
+    },
+}
 
-        Some(Commands::Run) | None => {
-            App::load().expect("Failed to initialize Amane").run();
+// --------------------------------------------------
+// Entry Point
+// --------------------------------------------------
+
+fn main() -> ExitCode {
+    match execute(Cli::parse()) {
+        Ok(code) => code,
+        Err(error) => {
+            eprintln!("amane: {error}");
+            ExitCode::FAILURE
         }
+    }
+}
+
+// --------------------------------------------------
+// Command Dispatcher
+// --------------------------------------------------
+
+fn execute(cli: Cli) -> Result<ExitCode, Box<dyn std::error::Error>> {
+    match cli.command {
+        Some(Command::Run) | None => {
+            App::load()?.run();
+
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Some(Command::Config { command }) => {
+            execute_config(command)?;
+
+            Ok(ExitCode::SUCCESS)
+        }
+
+        Some(Command::Ipc { command }) => execute_ipc(command),
+    }
+}
+
+// --------------------------------------------------
+// Configuration
+// --------------------------------------------------
+
+fn execute_config(command: ConfigCommand) -> Result<(), Box<dyn std::error::Error>> {
+    let config = manage::config::load()?;
+
+    match command {
+        ConfigCommand::Show => {
+            println!("{config:#?}");
+        }
+
+        ConfigCommand::Validate => {
+            println!("Configuration is valid.");
+        }
+    }
+
+    Ok(())
+}
+
+// --------------------------------------------------
+// IPC
+// --------------------------------------------------
+
+fn execute_ipc(command: IpcCommand) -> Result<ExitCode, Box<dyn std::error::Error>> {
+    match command {
+        IpcCommand::Call { name, arguments } => Ok(ipc::run(&name, &arguments)),
     }
 }

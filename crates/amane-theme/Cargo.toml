@@ -7,7 +7,7 @@ license.workspace = true
 description = "Theme management, colour systems and GPU shaders for Amane."
 
 [dependencies]
-amane = { path = "/home/soloz35/.cache/amane/library" }
+amane = { git = "https://github.com/MystiaFin/amane.git" }
 color-thief = "0.2.2"
 image = "0.25.10"
 serde = { version = "1.0.229", features = ["derive"] }

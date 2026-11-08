@@ -22,7 +22,7 @@ const BAR_MARGIN: Margin = Margin {
     left: 15,
 };
 
-const SHADER_PATH: &str = "/home/soloz35/.config/amane/src/theme/shader/glass.wgsl";
+const SHADER_PATH: &str = "/home/part/Program-Files/amane/src/theme/shader/glass.wgsl";
 
 // -----------------------------------------------------------------------------
 // Glass shader configuration
@@ -76,8 +76,6 @@ impl Bar {
             .width(Parent)
             .height(Parent)
             .radius(BAR_RADIUS)
-            .shader(SHADER_PATH)
-            .shader_values(GLASS_SHADER_VALUES.to_vec())
     }
 
     /// Creates a section that fills its available space.

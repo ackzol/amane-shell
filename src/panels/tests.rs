@@ -54,7 +54,7 @@ fn activate_opens_selected_panel() {
     Panels::activate(&mut panels, 1, "eDP-1");
 
     assert_eq!(panels.id, 1);
-    assert_eq!(panels.monitor, "eDP-1");
+    assert_eq!(panels.monitor, Some("eDP-1".to_string()));
     assert_eq!(panels.open.get(&1), Some(&true));
     assert_eq!(panels.generation, 1);
 
