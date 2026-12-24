@@ -5,7 +5,7 @@ use amane::{
     Workspaces,
 };
 
-use crate::theme::colour::ThemeMode;
+use amane_theme::ThemeMode;
 
 use super::WORKSPACE_SIZE;
 

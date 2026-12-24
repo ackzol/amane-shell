@@ -1,4 +1,3 @@
-
 /// Applies an opacity multiplier to a hexadecimal colour.
 ///
 /// Supports:
@@ -27,8 +26,7 @@ pub fn fade_hex(hex: &str, opacity: f32) -> String {
         255
     };
 
-    let alpha = (existing_alpha as f32 * opacity.clamp(0.0, 1.0))
-        .round() as u8;
+    let alpha = (existing_alpha as f32 * opacity.clamp(0.0, 1.0)).round() as u8;
 
     format!("#{}{:02X}", rgb.to_uppercase(), alpha)
 }

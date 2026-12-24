@@ -1,4 +1,3 @@
-
 use std::path::Path;
 
 use crate::{
@@ -53,9 +52,7 @@ impl ThemeMode {
     }
 
     /// Compatibility method for existing Amane code.
-    pub fn set_theme_with_image(
-        path: &Path,
-    ) -> Result<Self, Box<dyn std::error::Error>> {
+    pub fn set_theme_with_image(path: &Path) -> Result<Self, Box<dyn std::error::Error>> {
         Self::from_wallpaper(path)
     }
 }

@@ -1,5 +1,5 @@
-use crate::panels::animations::AnimationPreset;
-use crate::theme::ThemeMode;
+use amane_panels::animations::AnimationPreset;
+use amane_theme::ThemeMode;
 use serde::{Deserialize, Serialize};
 
 use std::{
@@ -99,6 +99,86 @@ pub enum EffectiveTheme {
 }
 
 // ============================================================
+// Wallpaper Configuration
+// ============================================================
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum WallpaperLayout {
+    /// Uniform grid of wallpaper thumbnails.
+    #[default]
+    Grid,
+
+    /// Horizontally arranged wallpaper carousel.
+    Horizontal,
+
+    /// Vertically arranged wallpaper list.
+    Vertical,
+
+    /// Different-sized wallpaper cards in a vertical layout.
+    Collage,
+
+    /// Angled wallpaper presentation.
+    SideAngle,
+}
+
+// ============================================================
+// Wallpaper Animation - Planned for v2
+// ============================================================
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum WallpaperTransition {
+    #[default]
+    NoTransition,
+
+    /// Texture-based transitions.
+    Texture,
+
+    /// Advanced wallpaper transition effects.
+    Aww,
+    WGSLBased,
+    Crossfade,
+    ZoomPan,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WallpaperConfig {
+    /// Directory containing wallpaper images.
+    pub folder: PathBuf,
+
+    /// Wallpaper presentation layout.
+    pub layout: WallpaperLayout,
+
+    /// Number of columns used by Grid layout.
+    pub columns: u8,
+
+    /// Spacing between wallpaper items.
+    pub item_spacing: f32,
+}
+
+impl Default for WallpaperConfig {
+    fn default() -> Self {
+        Self {
+            folder: PathBuf::from("~/Pictures/Wallpapers"),
+            layout: WallpaperLayout::Grid,
+            columns: 3,
+            item_spacing: 12.0,
+        }
+    }
+}
+
+impl WallpaperConfig {
+    pub fn columns(&self) -> usize {
+        self.columns.clamp(1, 8) as usize
+    }
+
+    pub fn spacing(&self) -> f32 {
+        self.item_spacing.max(0.0)
+    }
+}
+
+// ============================================================
 // Root Configuration
 // ============================================================
 
@@ -113,6 +193,8 @@ pub struct Config {
 
     pub appearance: AppearanceConfig,
 
+    pub wallpaper: WallpaperConfig,
+
     pub keybinds: BTreeMap<String, String>,
 
     pub monitors: Vec<MonitorConfig>,
@@ -125,6 +207,7 @@ impl Default for Config {
             animation: AnimationConfig::default(),
             shader: ShaderConfig::default(),
             appearance: AppearanceConfig::default(),
+            wallpaper: WallpaperConfig::default(),
             keybinds: BTreeMap::new(),
             monitors: Vec::new(),
         }
@@ -456,7 +539,7 @@ impl Config {
 // ============================================================
 
 /// Expands ~/ into the user's home directory.
-fn expand_path(path: &Path) -> PathBuf {
+pub fn expand_path(path: &Path) -> PathBuf {
     let value = path.to_string_lossy();
 
     if value == "~" {

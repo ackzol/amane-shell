@@ -8,7 +8,12 @@ description = "Configuration, system services and filesystem monitoring for Aman
 
 [dependencies]
 notify = "8.2.1"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde.workspace = true
+serde_json.workspace = true
+redb.workspace = true
+thiserror.workspace = true
 toml = "1.1.8"
 mlua = { version = "0.12.2", features = ["lua54", "serde", "serialize"] }
+chrono = { version = "0.4", features = ["clock"] }
+amane-panels = { path = "../amane-panels" }
+amane-theme = { path = "../amane-theme" }

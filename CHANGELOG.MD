@@ -2,75 +2,64 @@
 
 All notable changes to Amane are documented in this file.
 
-This changelog tracks local development progress, including features, improvements, fixes, configuration changes, and testing status.
+This changelog tracks ongoing development progress, including new features, improvements, bug fixes, configuration changes, performance optimizations, and testing status.
 
 ---
 
-## [0.1.01] - Unreleased
+## [0.1.02] – Unreleased
 
 **Branch:** `dev`  
-**Status:** Development
+**Status:** In Development
+
+## Overview of Version 0.1.02
+
+This version focuses on improving Amane's internal architecture, introducing the WallX wallpaper launcher, implementing native wallpaper management through Amane's layer system, and reducing resource consumption.
 
 ### Added
 
-- **WallX:** Introduced the wallpaper launcher service.
-- **WallX:** Added the wallpaper launcher window using Amane's panel system.
-- **WallX:** Added initial wallpaper layout support:
-  - Grid
-  - Horizontal
-  - Vertical
-  - Collage
-  - Side Angle
-- **WallX:** Added wallpaper thumbnail rendering and display-name components.
-- **WallX:** Added configurable layout options, including columns and item spacing.
-- **Panels:** Added centralized panel runtime state management.
-- **Panels:** Added panel state generation tracking.
-- **Panels:** Added primary display output management.
-- **Panels:** Added optional monitor targeting for panel visibility.
-- **Panels:** Added documentation for panel state fields and service intervals.
-- **GitIgnore** Added .gitignore for Ignore Cargo.lock & target folder
+- **amane-wallx:** Implemented the WallX wallpaper launcher with animation support and predefined animation presets. Animation behaviour has not yet been fully tested.
+- **amane-core:** Introduced core modules for centralized logging and memory mapping operations.
+- **Wally Component (`src/components/wally`):** Implemented wallpaper management and wallpaper changing through an Amane layer window, with IPC integration.
+- **Wallpaper Management:** Added integration between Wally, WallX, and Amane's background layer system.
 
 ### Changed
 
-- **Project Structure:** Migrated the project from `~/.config/amane/` to `/home/part/Program-Files/amane/`.
-- **Dependencies:** Replaced local Amane library path dependencies with the GitHub repository:
-  - Repository: `https://github.com/MystiaFin/amane.git`
-  - Updated the root `Cargo.toml`.
-  - Updated `crates/amane-panels/Cargo.toml`.
-  - Updated `crates/amane-theme/Cargo.toml`.
-- **Documentation:** Updated `README.md` to reflect the current project structure and development.
-- **Configuration:** Updated `config.toml` wallpaper settings.
-  - Modified wallpaper directory path.
-  - Added layout configuration.
-  - Added column configuration.
-  - Added item spacing configuration.
-  - Removed recursive wallpaper discovery configuration.
-- **WallX:** Updated wallpaper configuration structures with `WallpaperLayout` and `WallpaperTransition`.
-- **WallX:** Updated IPC handling in the wallpaper service.
-- **WallX:** Updated layer positioning in the wallpaper launcher window.
-- **WallX:** Updated wallpaper-related IPC command execution in `main.rs`.
-- **Panels:** Refactored monitor matching to use `Option<String>`.
-- **Panels:** Replaced the previous global `OnceLock` primary-output storage with centralized panel state.
-- **Panels:** Improved panel visibility checks and active-panel detection.
-- **Panels:** Updated catcher click handling to explicitly close the active panel.
-- **Bar:** Updated `SHADER_PATH`.
-- **Bar:** Removed explicit shader configuration calls from the bar window initialization.
-- **Panels:** Improved code formatting, readability, and inline documentation.
+- Refactored selected internal components and adjusted parts of the project architecture.
+- Improved the wallpaper management workflow and its integration with Amane's IPC system.
+- Updated internal implementations to support the new core and WallX modules.
 
 ### Performance & Optimization
 
-- **WallX:** Identified a significant memory and CPU usage issue during wallpaper discovery and rendering.
-  - Tested with approximately 1,120 wallpapers.
-  - RAM usage reached approximately 5.8+ GB.
-  - CPU utilization reached approximately 98%.
-- Further optimization of wallpaper scanning, thumbnail loading, and rendering is required.
+#### Version 0.1.01 – Initial Performance Observations
+
+- **WallX:** Identified significant memory and CPU consumption during wallpaper discovery and rendering.
+- Tested with approximately **1,291 wallpapers**.
+- RAM usage reached approximately **5.8+ GB**.
+- CPU utilization reached approximately **98%**.
+- Wallpaper scanning, thumbnail loading, and rendering required further optimization.
+
+#### Version 0.1.02 – Performance Improvements
+
+- **WallX:** Significant improvements in resource consumption during wallpaper discovery and rendering.
+- Tested with approximately **1,291 wallpapers**.
+- RAM usage reduced to approximately **168 MB**.
+- CPU utilization reduced to approximately **8–12%**.
+- Virtual memory usage measured at approximately **980+ MB**.
+
+**Current Optimization Tasks:**
+
+- Investigate memory retention after closing `LayerWindow`.
+- Improve memory cleanup and resource lifecycle management.
+- Reduce unnecessary allocations during wallpaper discovery and rendering.
+- Optimize image decoding, thumbnail caching, and rendering.
+- Investigate virtual memory consumption and memory mapping behaviour.
+- Improve resource handling when opening and closing layer windows repeatedly.
 
 ### Fixed
 
-- **Panels:** Improved monitor-specific panel visibility handling.
-- **Panels:** Improved detection of active and exiting panel animations.
-- **Panels:** Improved primary output state management.
-- **IPC:** Updated wallpaper service IPC handling and command execution.
+- **Wally:** Fixed wallpaper changing functionality.
+- **WallX:** Fixed wallpaper application through the wallpaper launcher.
+- Improved the integration between wallpaper selection and wallpaper application.
 
 ### Testing
 
@@ -78,32 +67,79 @@ This changelog tracks local development progress, including features, improvemen
 - [x] Project startup from the new directory.
 - [x] Configuration loading from the new project location.
 - [x] Wallpaper discovery.
+- [x] IPC command execution.
+- [x] Theme and shader rendering.
 - [ ] Wallpaper thumbnail rendering.
 - [ ] Layout rendering (Grid, Horizontal, Vertical, Collage, Side Angle).
 - [ ] Column and item spacing configuration.
 - [ ] Wallpaper selection and application.
 - [ ] Wallpaper transitions.
-- [ ] Panel animations.
+- [ ] Panel animations and animation presets.
 - [ ] Monitor-specific panel visibility.
 - [ ] Primary output detection.
-- [x] IPC command execution.
-- [x] Theme and shader rendering.
-- [ ] Large wallpaper collection performance.
+- [ ] Large wallpaper collection performance and stability.
+- [ ] Memory cleanup after closing `LayerWindow`.
+- [ ] Repeated layer window opening and closing.
 - [ ] Runtime stability.
 
-**Implementation Status:** Changes implemented, testing pending.
+**Implementation Status:** Core implementations are in place. Further testing, performance optimization, and stability verification are pending.
 
 ---
 
-## [0.1.0] 
-    feat(wallx): introduce wallpaper launcher service and window But Not yet Tested
+## Commit Messages
+
+### [0.1.0]
+`feat(wallx): introduce wallpaper launcher service and window`
+
+### [0.1.01]
+`feat(wallx): implement wallpaper launcher service and window`
+
+### [0.1.02]
+`feat(core): introduce logging and memory mapping modules`
+
+Additional changes:
+
+- `feat(wallx): implement wallpaper launcher with animation presets`
+- `feat(wally): integrate wallpaper management with Amane layer and IPC`
+- `perf(wallx): reduce memory and CPU consumption during wallpaper discovery`
+
+---
 
 ## Development Notes
 
-- This is an unreleased development snapshot from the `dev` branch.
-- WallX has been implemented but is not yet fully tested.
-- Large wallpaper collections currently cause significant resource consumption.
-- Performance optimization and memory management remain ongoing tasks.
-- Some features and configuration options may change during development.
-- No stability or compatibility guarantees are provided.
-- Version numbers will be assigned when an appropriate release is prepared.
+### [0.1.01]
+
+- Unreleased development snapshot from the `dev` branch.
+- WallX wallpaper launcher implementation introduced.
+- Large wallpaper collections caused significant memory and CPU consumption.
+- Performance optimization and memory management remained ongoing tasks.
+- Some features and configuration options were subject to change.
+- No stability or compatibility guarantees were provided.
+
+### [0.1.02]
+
+- Investigate and resolve memory retention when closing `LayerWindow`.
+- Improve memory management and resource cleanup across window lifecycles.
+- Introduce native wallpaper transitions through Amane.
+- Explore object-aware image transitions:
+  - Detect objects or regions within the wallpaper image.
+  - Generate outlines around detected objects.
+  - Apply visual effects during wallpaper transitions.
+- Further optimize wallpaper rendering and resource consumption.
+- Improve overall performance and runtime stability.
+
+---
+
+## Upcoming Development
+
+The following features and improvements are planned for future development and are not part of the current completed implementation.
+
+- **Wallpaper Management:** Further refine and optimize the wallpaper implementation.
+- **Wallpaper Transitions:** Develop and test native transition effects through Amane.
+- **Wallpaper Scheduling:** Introduce the ability to hold or maintain a selected wallpaper for a configurable period before changing it.
+- **Configuration:** Review and refine TOML, Lua, and JSON configuration support.
+- **Niri Support:** Continue configuration and integration work for Niri.
+- **Bar:** Begin development and refinement of the Amane bar, including its components.
+- **Optimization:** Continue improving memory management, rendering performance, and resource lifecycle handling.
+
+**Note:** Wallpaper-related improvements and transition implementation are temporarily deferred while other architectural and component-level development tasks are prioritized.

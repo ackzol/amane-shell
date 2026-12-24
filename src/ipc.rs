@@ -16,7 +16,7 @@ pub fn run(name: &str, arguments: &[String]) -> ExitCode {
     }
 
     let socket = ipc_socket();
-    
+
     let stream = match UnixStream::connect(&socket) {
         Ok(stream) => stream,
         Err(error) => {
@@ -24,7 +24,7 @@ pub fn run(name: &str, arguments: &[String]) -> ExitCode {
                 "failed to connect to Amane IPC socket {:?}: {}",
                 socket, error
             );
-    
+
             return ExitCode::FAILURE;
         }
     };

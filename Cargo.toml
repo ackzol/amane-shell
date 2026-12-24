@@ -3,24 +3,36 @@
 resolver = "2"
 members = [
     ".",
+    "crates/amane-core",
     "crates/amane-notification",
     "crates/amane-panels",
     "crates/amane-service",
     "crates/amane-theme",
+    "crates/amane-wallx",
 ]
 
 [workspace.package]
-version = "0.1.01"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 rust-version = "1.85"
 
 [workspace.dependencies]
+# Internal crates
+amane-core = { path = "crates/amane-core" }
+amane-notification = { path = "crates/amane-notification" }
 amane-panels = { path = "crates/amane-panels" }
 amane-service = { path = "crates/amane-service" }
 amane-theme = { path = "crates/amane-theme" }
-amane-launcher = { path = "crates/amane-launcher" }
+amane-wallx = { path = "crates/amane-wallx" }
 
+# Serialization and errors
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2"
+
+# Database
+redb = "2"
 
 [package]
 name = "amane-shell"
@@ -39,9 +51,12 @@ name = "amane"
 path = "src/main.rs"
 
 [dependencies]
+# Internal crates
+amane-core.workspace = true
 amane-panels.workspace = true
 amane-service.workspace = true
 amane-theme.workspace = true
+amane-wallx.workspace = true
 
 # Amane UI framework
 amane = { git = "https://github.com/MystiaFin/amane.git" }
@@ -60,10 +75,8 @@ mlua = { version = "0.12.2", features = ["lua54", "serde", "serialize"] }
 notify = "8.2.1"
 
 # Serialization and configuration
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-toml = "1.1.8"
 rand = "0.10.3"
+toml = "1.1.8"
 
 [profile.dev]
 opt-level = 0

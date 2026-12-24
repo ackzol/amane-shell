@@ -6,17 +6,17 @@ use amane::{
 
 use super::{LeftSection, LeftWidget, SYSTEM_SIZE};
 
-use crate::{
-    bar::Bar,
-    core::{Config, PanelTheme, service::ConfigService},
+use crate::bar::Bar;
+
+use amane_theme::ThemeMode;
+
+use amane_panels::{
+    Panels,
+    animation::{AnimationFrame, PanelAnimationConfig},
     overlay::{Region, RegionMargin},
-    panels::{
-        Panels,
-        animation::{AnimationFrame, PanelAnimationConfig},
-    },
-    theme::colour::ThemeMode,
 };
 
+use amane_service::config::{Config, ConfigService, PanelTheme, expand_path};
 const SYSTEM_PANEL_ID: usize = 1;
 const PANEL_SIZE: (f32, f32) = (320.0, 240.0);
 const PANEL_NAMESPACE: &str = "amane-system-panel";

@@ -1,0 +1,16 @@
+[package]
+name = "amane-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "amane_core"
+path = "src/lib.rs"
+
+[dependencies]
+log = "0.4"
+env_logger = "0.11"
+rustix = { version = "1.1", features = ["mm"] }
+thiserror = "2"
