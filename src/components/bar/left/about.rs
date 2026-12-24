@@ -3,9 +3,13 @@
 use super::{ABOUT_SIZE, LeftSection, LeftWidget};
 
 use crate::core::service::system;
-use crate::overlay::Region;
-use crate::panels::Panels;
 use crate::theme::colour::ThemeMode;
+
+use amane_panels::{
+    Panels,
+    animation::{AnimationFrame, PanelAnimationConfig},
+    overlay::{Region, RegionMargin},
+};
 
 use amane::{
     Center, Color, Column, LayerWindow, Monitor, Pointer, Rectangle, Service, Text, Widget,

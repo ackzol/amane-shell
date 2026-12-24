@@ -6,8 +6,11 @@ pub mod workspace;
 
 use amane::{Monitor, Rectangle, Row};
 
-use crate::{
-    bar::Bar,
+use crate::bar::Bar;
+
+use amane_panels::{
+    Panels,
+    animation::{AnimationFrame, PanelAnimationConfig},
     overlay::{Region, RegionMargin},
 };
 

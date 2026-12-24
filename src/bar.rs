@@ -1,84 +1,94 @@
-use crate::components::bar::left::LeftSection;
-use crate::overlay::{Region, RegionMargin};
+use crate::{components::bar::left::LeftSection, theme::colour::ThemeMode};
+
+use amane_panels::overlay::{Region, RegionMargin};
 
 use amane::{
-    Align, Center, Full, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle, Row,
+    Align, Center, Full, Layer, LayerWindow, Margin, Monitor, Padding, Parent, Rectangle, Row, Color,
     Stack, Start, Vertical, Zone, children,
 };
 
-// -----------------------------------------------------------------------------
-// Configuration
-// -----------------------------------------------------------------------------
+// =============================================================================
+// Constants
+// =============================================================================
 
-const BAR_HEIGHT: f32 = 50.0;
-const BAR_RADIUS: f32 = 8.0;
+const HEIGHT: f32 = 50.0;
+const RADIUS: f32 = 8.0;
 
-const BAR_PADDING: RegionMargin = RegionMargin::new(7.0, 16.0, 7.0, 16.0);
-
-const BAR_MARGIN: Margin = Margin {
+const MARGIN: Margin = Margin {
     top: 5,
     right: 15,
     bottom: 7,
     left: 15,
 };
 
-const SHADER_PATH: &str = "/home/part/Program-Files/amane/src/theme/shader/glass.wgsl";
+const PADDING: RegionMargin = RegionMargin::new(7.0, 16.0, 7.0, 16.0);
 
-// -----------------------------------------------------------------------------
-// Glass shader configuration
-// -----------------------------------------------------------------------------
+// =============================================================================
+// Glass Theme
+// =============================================================================
 
-const GLASS_SHADER_VALUES: [[f32; 4]; 7] = [
-    [0.075, 0.085, 0.105, 0.76], // 0: Background tint
-    [0.20, 0.23, 0.28, 0.65],    // 1: Fresnel
-    [0.75, 0.82, 0.95, 0.075],   // 2: Reflection
-    [0.85, 0.90, 1.00, 0.11],    // 3: Highlight
-    [0.48, 0.56, 0.70, 0.12],    // 4: Edge
-    [0.055, 0.018, 0.0, 0.0],    // 5: Radius / edge width
-    [1.4, 0.35, 0.12, 8.0],      // 6: Reflection animation
+const GLASS_SHADER: &str = "/home/part/Program-Files/amane/src/theme/shader/glass.wgsl";
+
+const GLASS_VALUES: [[f32; 4]; 7] = [
+    [0.075, 0.085, 0.105, 0.76],
+    [0.20, 0.23, 0.28, 0.65],
+    [0.75, 0.82, 0.95, 0.075],
+    [0.85, 0.90, 1.00, 0.11],
+    [0.48, 0.56, 0.70, 0.12],
+    [0.055, 0.018, 0.0, 0.0],
+    [1.4, 0.35, 0.12, 8.0],
 ];
 
-// -----------------------------------------------------------------------------
-// Bar geometry
-// -----------------------------------------------------------------------------
+// =============================================================================
+// Geometry
+// =============================================================================
 
-pub const BAR_POSITION: Region = Region::new(15.0, 5.0, 1890.0, BAR_HEIGHT);
+pub const BAR_POSITION: Region = Region::new(15.0, 5.0, 1890.0, HEIGHT);
 
-// -----------------------------------------------------------------------------
+// =============================================================================
 // Bar
-// -----------------------------------------------------------------------------
+// =============================================================================
 
+/// Main desktop panel.
 pub struct Bar;
 
 impl Bar {
-    /// Creates a new bar instance.
+    #[inline]
     pub const fn new() -> Self {
         Self
     }
 
-    /// Returns the height reserved by the bar.
+    /// Height reserved by the panel.
+    #[inline]
     pub const fn reserved(&self) -> f32 {
-        BAR_HEIGHT
+        HEIGHT
     }
 
-    /// Returns the expected outer bounds in monitor coordinates.
+    /// Panel content region in monitor coordinates.
+    #[inline]
     pub fn region(&self) -> Region {
-        BAR_POSITION.inset(BAR_PADDING)
+        BAR_POSITION.inset(PADDING)
     }
 
-    // -------------------------------------------------------------------------
-    // Visual components
-    // -------------------------------------------------------------------------
+    // =========================================================================
+    // Appearance
+    // =========================================================================
 
-    /// Creates the glass background.
+    /// Creates the themed glass background.
     fn background() -> Rectangle {
+        let theme = ThemeMode::new();
+
         Rectangle::new()
             .width(Parent)
             .height(Parent)
-            .radius(BAR_RADIUS)
+            .radius(RADIUS)
+            .fill(Color::TRANSPARENT)
+            .shader(GLASS_SHADER)
+            .shader_values(GLASS_VALUES.to_vec())
+            .opacity(0.5)
     }
 
-    /// Creates a section that fills its available space.
+    /// Creates a horizontally aligned bar section.
     fn section(content: Row, horizontal: impl Into<Align>) -> Rectangle {
         Rectangle::new()
             .width(Parent)
@@ -87,53 +97,52 @@ impl Bar {
             .child(content)
     }
 
-    /// Creates the padded content container.
+    /// Creates the padded content surface.
     fn content(content: Row) -> Rectangle {
         Rectangle::new()
             .width(Parent)
             .height(Parent)
             .padding(Padding {
-                top: BAR_PADDING.top,
-                right: BAR_PADDING.right,
-                bottom: BAR_PADDING.bottom,
-                left: BAR_PADDING.left,
+                top: PADDING.top,
+                right: PADDING.right,
+                bottom: PADDING.bottom,
+                left: PADDING.left,
             })
             .child(content)
     }
 
-    // -------------------------------------------------------------------------
-    // Layout
-    // -------------------------------------------------------------------------
+    // =========================================================================
+    // Composition
+    // =========================================================================
 
-    /// Creates the complete bar layout.
-    fn surface(monitor: &Monitor) -> Stack {
+    fn layout(monitor: &Monitor) -> Stack {
         let left = Self::section(LeftSection::new().view(monitor), Start);
 
-        let content = Row::new(children![left,]);
+        let sections = Row::new(children![left,]);
 
-        Stack::new(children![Self::background(), Self::content(content),])
+        Stack::new(children![Self::background(), Self::content(sections),])
     }
 
-    // -------------------------------------------------------------------------
+    // =========================================================================
     // Window
-    // -------------------------------------------------------------------------
+    // =========================================================================
 
-    /// Creates the complete bar layer window.
+    /// Builds the top layer-shell panel.
     pub fn view(&self, monitor: &Monitor) -> LayerWindow {
         LayerWindow::new()
             .width(Full)
-            .height(BAR_HEIGHT)
+            .height(HEIGHT)
             .anchor_vertical(Vertical::Top)
-            .margin(BAR_MARGIN)
+            .margin(MARGIN)
             .layer(Layer::Top)
             .space(Zone::Reserve)
-            .child(Self::surface(monitor))
+            .child(Self::layout(monitor))
     }
 }
 
-// -----------------------------------------------------------------------------
+// =============================================================================
 // Default
-// -----------------------------------------------------------------------------
+// =============================================================================
 
 impl Default for Bar {
     fn default() -> Self {

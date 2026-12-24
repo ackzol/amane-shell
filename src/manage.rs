@@ -1,10 +1,7 @@
 pub mod config {
     use std::error::Error;
 
-    use crate::core::{
-        config::{Config, parser},
-        service::ConfigService,
-    };
+    use amane_service::config::{Config, ConfigService, parser};
 
     /// Load configuration from the configured file or defaults.
     pub fn load() -> Result<Config, Box<dyn Error>> {

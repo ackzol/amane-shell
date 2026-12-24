@@ -1,5 +1,1 @@
-[1m[91merror[0m[1m: invalid leading zero in patch version number[0m
-  [1m[94m--> [0mCargo.toml:13:11
-   [1m[94m|[0m
-[1m[94m13[0m [1m[94m|[0m version = "0.1.01"
-   [1m[94m|[0m           [1m[91m^^^^^^^^[0m
+[1m[92m    Finished[0m `dev` profile [unoptimized + debuginfo] target(s) in 24.71s

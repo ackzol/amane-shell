@@ -1,3 +1,5 @@
+// parser.rs
+
 use std::{
     error::Error,
     fs,
@@ -60,7 +62,11 @@ pub fn config_directory() -> ConfigResult<PathBuf> {
 }
 
 pub fn load_default() -> ConfigResult<Config> {
-    let directory = config_directory()?;
+    load_default_from(config_directory()?)
+}
+
+pub fn load_default_from(directory: impl AsRef<Path>) -> ConfigResult<Config> {
+    let directory = directory.as_ref();
 
     let toml_path = directory.join("config.toml");
     let lua_path = directory.join("config.lua");

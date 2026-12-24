@@ -1,4 +1,3 @@
-
 /// Represents a complete semantic colour palette.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ColourScheme {

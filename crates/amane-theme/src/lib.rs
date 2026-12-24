@@ -9,7 +9,6 @@ pub use theme::ThemeMode;
 
 pub use types::{EffectiveTheme, ShaderSelection, ShaderThemeType, Theme, ThemeVariant};
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -161,9 +160,7 @@ mod tests {
 
     #[test]
     fn test_switch_to_custom_resets_palette() {
-        let mut theme = ThemeMode::with_custom_colours(
-            ColourScheme::light(),
-        );
+        let mut theme = ThemeMode::with_custom_colours(ColourScheme::light());
 
         theme.set_theme(Theme::Custom);
 
@@ -177,9 +174,7 @@ mod tests {
 
     #[test]
     fn test_wallpaper_missing_file() {
-        let result = ThemeMode::from_wallpaper(
-            Path::new("/tmp/amane-nonexistent-wallpaper.png"),
-        );
+        let result = ThemeMode::from_wallpaper(Path::new("/tmp/amane-nonexistent-wallpaper.png"));
 
         assert!(result.is_err());
     }
@@ -200,9 +195,6 @@ mod tests {
 
     #[test]
     fn test_default_shader_theme_type() {
-        assert_eq!(
-            ShaderThemeType::default(),
-            ShaderThemeType::ShaderPreset
-        );
+        assert_eq!(ShaderThemeType::default(), ShaderThemeType::ShaderPreset);
     }
 }

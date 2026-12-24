@@ -3,7 +3,7 @@ use amane::{
     Workspace, Workspaces,
 };
 
-use crate::theme::colour::ThemeMode;
+use amane_theme::ThemeMode;
 
 pub fn view(monitor: &Monitor) -> Row {
     let workspaces = Workspaces::read();

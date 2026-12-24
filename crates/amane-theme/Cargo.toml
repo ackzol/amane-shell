@@ -11,4 +11,4 @@ amane = { git = "https://github.com/MystiaFin/amane.git" }
 color-thief = "0.2.2"
 image = "0.25.10"
 serde = { version = "1.0.229", features = ["derive"] }
-amane-service = { path = "../amane-service" }
+
