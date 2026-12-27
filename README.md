@@ -7,11 +7,14 @@
 <h3 align="center">A Modern, Extensible Wayland Desktop Shell — Built Entirely in Rust.</h3>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Language-Rust-orange?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/>
-  <img src="https://img.shields.io/badge/Branch-dev-blue?style=for-the-badge" alt="Development Branch"/>
-  <img src="https://img.shields.io/badge/Status-Experimental-red?style=for-the-badge" alt="Experimental"/>
   <a href="https://github.com/MystiaFin/amane">
-    <img src="https://img.shields.io/github/stars/MystiaFin/amane?style=for-the-badge&logo=github&label=Amane%20Framework" alt="Amane Framework"/>
+    <img src="https://img.shields.io/badge/Powered%20by-Amane-de7979?style=for-the-badge" alt="Powered by Amane"/>
+  </a>
+  <img src="https://img.shields.io/badge/Language-Rust-16151d?style=for-the-badge&logo=rust&logoColor=white" alt="Rust"/>
+  <img src="https://img.shields.io/badge/Version-0.1.02-7c1f1f?style=for-the-badge" alt="Version 0.1.02"/>
+  <img src="https://img.shields.io/badge/Status-Experimental-7c1f1f?style=for-the-badge" alt="Experimental"/>
+  <a href="https://github.com/MystiaFin/amane/stargazers">
+    <img src="https://img.shields.io/github/stars/MystiaFin/amane?style=for-the-badge&logo=github&label=Amane" alt="Amane Framework Stars"/>
   </a>
 </p>
 
@@ -21,76 +24,47 @@
 
 **Amane Shell** is a customizable and extensible Wayland desktop shell built entirely in Rust, powered by the [Amane Framework](https://github.com/MystiaFin/amane).
 
-Inspired by projects such as [Quickshell](https://git.outfoxxed.me/quickshell/quickshell), Amane explores a modular approach to building desktop interfaces with native Rust components.
+Inspired by projects such as [Quickshell](https://git.outfoxxed.me/quickshell/quickshell), Amane aims to provide a modular environment for developing desktop interfaces using native Rust components.
 
-The project focuses on reusable desktop components, panel management, compositor integration, custom rendering, animations, wallpaper management, and supporting desktop services.
+The project focuses on reusable components, configurable positioning, compositor integration, custom rendering, animations, and desktop services.
 
-This repository is currently on the **`dev` branch**. It contains ongoing implementation work, architectural changes, experiments, and features that may not yet be available in `main`.
+Amane is currently experimental and under active development. Its APIs, architecture, and features may change.
 
-> **Development notice:** This branch is experimental. APIs, configuration formats, internal architecture, and runtime behaviour may change without maintaining backward compatibility. It is not a stable release.
+
+> **NOTE:** Development is currently being carried out on the dev branch. The main branch does not yet contain the latest stable or verified implementation. All recent changes and ongoing development should be referenced from dev until the project is ready for a stable release.
+
+### Framework Preview
+
+![Amane Framework Preview](docs/screenshots/amane-framework-preview.gif)
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/screenshots/amane-shell-01.jpg" width="420" alt="Amane Shell Screenshot 1">
+    </td>
+    <td align="center">
+      <img src="docs/screenshots/amane-shell-02.jpg" width="420" alt="Amane Shell Screenshot 2">
+    </td>
+  </tr>
+</table>
+
 
 ## Project Goals
 
-- **Rust-powered:** Develop desktop functionality using native Rust.
-- **Modular architecture:** Separate reusable components, panels, services, and rendering infrastructure.
-- **Panel management:** Build flexible panel lifecycle, positioning, state, and overlay systems.
+- **Rust-powered:** Build desktop functionality using native Rust.
+- **Modular architecture:** Develop reusable panels, widgets, and services.
+- **Flexible positioning:** Support configurable dimensions, anchors, and alignment.
 - **Custom rendering:** Explore GPU-powered visual effects using WGSL shaders.
-- **Dynamic theming:** Support configurable colours, themes, and shader presets.
-- **Animation system:** Develop reusable transitions and motion infrastructure.
+- **Dynamic theming:** Provide configurable colours and shader-based appearances.
+- **Animation system:** Develop reusable transitions and animation presets.
 - **Wayland integration:** Build desktop interfaces around Wayland protocols.
-- **Extensibility:** Establish a foundation for additional desktop functionality.
+- **Extensibility:** Provide a foundation for additional desktop functionality.
 
-## Architecture
+## Project Structure
 
-Amane is organized into independent Rust crates and application-level components.
-
-The development branch is actively refining the boundaries between these systems.
-
-```text
-Amane Shell
-│
-├── Application
-│   ├── Desktop Bar
-│   ├── Dock
-│   ├── About Panel
-│   ├── System Components
-│   ├── Wallpaper Interface
-│   └── Screen Overlay
-│
-├── Amane Panels
-│   ├── Panel State
-│   ├── Panel Lifecycle
-│   ├── Positioning
-│   ├── Overlay
-│   ├── Motion & Animation
-│   └── IPC
-│
-├── Amane Service
-│   ├── Configuration
-│   ├── Database
-│   └── Launcher
-│
-├── Amane Theme
-│   ├── Colour Management
-│   ├── Theme System
-│   └── Shader Presets & Sources
-│
-├── Amane WallX
-│   ├── Wallpaper Repository
-│   ├── Scanner & Search
-│   ├── Thumbnail Processing
-│   ├── Page Management
-│   └── Wallpaper State
-│
-├── Amane Notification
-│
-└── Amane Core
-    ├── Logging
-    ├── Memory Mapping
-    └── Shared Utilities
-```
-
-## Repository Structure
+The repository is organized into independent crates and application components.
 
 ```text
 amane/
@@ -127,7 +101,7 @@ amane/
 └── example-config.toml
 ```
 
-## Core Crates
+## Components and Crates
 
 ### Amane Core
 
@@ -147,17 +121,15 @@ Provides infrastructure for managing desktop panels.
 - Animation and motion infrastructure.
 - Panel IPC functionality.
 
-The development branch is refining panel identifiers, state handling, lifecycle responsibilities, and communication between panel components.
-
 ### Amane Service
 
 Contains application services and configuration infrastructure.
 
-- Configuration parsing and management.
+- Configuration parsing.
+- Configuration management.
 - Configuration file watching.
 - Database services.
 - Database migrations and transitions.
-- Launcher-related functionality.
 
 ### Amane Theme
 
@@ -173,11 +145,11 @@ Provides visual styling and rendering infrastructure.
 
 Provides wallpaper-related functionality.
 
-- Wallpaper discovery and scanning.
+- Wallpaper discovery.
 - Wallpaper repositories.
 - Wallpaper searching.
 - Thumbnail management.
-- Page and wallpaper state management.
+- Wallpaper state management.
 - Animation and transition infrastructure.
 
 ### Amane Notification
@@ -186,36 +158,18 @@ A separate crate for notification-related functionality.
 
 ## Application Components
 
-The shell application contains components responsible for the desktop interface.
+The shell application contains components for the desktop interface.
 
-| Component | Responsibility |
-|---|---|
-| Bar | Desktop bar and its UI components |
-| About | About panel |
-| System | System information panel |
-| Dock | Desktop dock |
-| Wally | Wallpaper management and background integration |
-| WallX | Wallpaper browsing interface |
-| Screenmask | Desktop overlay functionality |
+| Component  | Responsibility                                  |
+| ---------- | ----------------------------------------------- |
+| Bar        | Desktop bar and its UI components               |
+| About      | About panel                                     |
+| System     | System information panel                        |
+| Wally      | Wallpaper management and background integration |
+| WallX      | Wallpaper browsing interface                    |
+| Screenmask | Desktop overlay functionality                   |
 
 Component functionality and implementation may evolve during development.
-
-## Development Work
-
-The `dev` branch is where ongoing architectural and implementation work takes place.
-
-Current areas of development include:
-
-- Refactoring panel state and lifecycle management.
-- Separating panel IPC, positioning, overlays, and motion responsibilities.
-- Improving application component integration.
-- Refining theme configuration and shader management.
-- Improving WallX state, IPC, and wallpaper processing.
-- Developing desktop UI components.
-- Improving resource and memory management.
-- Expanding testing and documentation.
-
-Some changes may be partially implemented or awaiting further integration. Their presence in the source tree does not necessarily mean they are complete or runtime-verified.
 
 ## Technology
 
@@ -229,7 +183,7 @@ Amane is developed primarily using:
 - TOML
 - Lua
 
-## Development Setup
+## Development
 
 ### Requirements
 
@@ -240,10 +194,10 @@ Amane is developed primarily using:
 - Cargo
 - Dependencies required by the Amane Framework
 
-### Clone the Development Branch
+### Clone the Repository
 
 ```bash
-git clone -b dev <AMANE-SHELL-REPOSITORY>
+git clone https://github.com/ackzol/amane-shell.git
 cd amane
 ```
 
@@ -259,82 +213,65 @@ cargo build
 cargo run
 ```
 
-These are the standard Cargo development commands. Additional runtime requirements may depend on the Amane Framework, compositor, and current implementation.
+These are the standard Cargo development commands. Additional runtime requirements may depend on the Amane Framework and the current implementation.
 
 ## Configuration
 
-Example configuration files are available in the repository:
+Example configuration files are provided in the repository:
 
 ```text
 example-config.toml
 example-config.lua
 ```
 
-Configuration support and available options may change during development.
+Configuration support and available options depend on the current implementation.
 
-Refer to the `docs/` directory and the example configuration files for the current implementation.
+See the `docs/` directory for additional configuration documentation.
 
-## Branch Strategy
+## Development Branches
 
-Amane uses separate branches for maintained code and active development.
+Amane uses separate branches for maintained code and ongoing development.
 
-| Branch | Purpose |
-|---|---|
-| `main` | Maintained project branch |
-| `dev` | Active development, refactoring, and upcoming changes |
+| Branch | Purpose                                 |
+| ------ | --------------------------------------- |
+| `main` | Main project branch                     |
+| `dev`  | Active development and upcoming changes |
 
-### Development Workflow
+Changes developed in `dev` are reviewed before being merged into `main`.
 
-1. New features and architectural changes are developed in `dev`.
-2. Changes are tested and reviewed during development.
-3. Completed changes are prepared for integration.
-4. Reviewed changes are merged into `main`.
-
-The `dev` branch may contain unfinished work and breaking changes that are not present in `main`.
+There is currently no stable release.
 
 ## Roadmap
 
-Development priorities may change as the architecture evolves.
+The project is evolving. Current development areas include:
 
-Current areas of focus:
+- Improving the internal architecture.
+- Developing reusable desktop components.
+- Improving panel lifecycle and state management.
+- Expanding theme and shader functionality.
+- Improving wallpaper management.
+- Improving memory and resource management.
+- Expanding compositor integration.
+- Improving documentation and testing.
 
-- Improve the panel management architecture.
-- Develop reusable desktop components.
-- Improve panel lifecycle and state management.
-- Expand theme and shader functionality.
-- Improve wallpaper processing and management.
-- Improve memory and resource management.
-- Expand compositor integration.
-- Improve testing and documentation.
+Roadmap items are subject to change.
 
 ## Contributing
 
-Contributions, bug reports, feature suggestions, and technical discussions are welcome.
+Contributions, bug reports, suggestions, and technical discussions are welcome.
 
-Before contributing, read [CONTRIBUTING.md](CONTRIBUTING.md).
+Before contributing, please read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-For larger architectural changes, open an issue or discussion before beginning implementation.
-
-The preferred target for ongoing development contributions is `dev`.
+For larger changes, open an issue or discussion before starting implementation.
 
 ## Documentation
 
 Project documentation and configuration references are maintained in the `docs/` directory.
 
-**Amane Framework**
+**Amane Framework:**
 
 - [Framework Repository](https://github.com/MystiaFin/amane)
 - [Framework Documentation](https://mystiafin.github.io/amane)
-
-## Version and Stability
-
-**Current branch:** `dev`
-
-**Release status:** Not yet stable.
-
-Amane Shell is under active development. No stable release is currently being announced by this development branch.
-
-Refer to the repository's `CHANGELOG.md` for documented changes. Development changes should be reviewed before being considered part of the maintained `main` branch.
 
 ## License
 
@@ -343,6 +280,5 @@ Refer to the repository's `LICENSE` file for licensing information.
 ---
 
 <p align="center">
-  <b>Amane Shell</b><br/>
-  Built with Rust. Designed for Wayland. Made for customization.
+ <b>Amane Shell - </b> Built with Rust. Designed for Wayland. Made for customization.
 </p>
