@@ -1,8 +1,8 @@
 use amane::Service;
 use std::time::Duration;
 
-use super::service::WallX;
-use super::Wallpaper;
+use amane_wallx::state::Wallpaper;
+use super::state::WallX;
 
 pub const WALLPAPERS_PER_PAGE: usize = 20;
 

@@ -5,7 +5,7 @@ use amane::{
 
 use crate::overlay::{Region, RegionMargin};
 
-use super::{Panels, animation::AnimationFrame};
+use super::{Panels, state::PanelStatus, motion::AnimationFrame};
 
 impl Panels {
     /// Creates an initially hidden layer window.
@@ -23,43 +23,49 @@ impl Panels {
     /// Creates a transparent click-catcher for the active panel.
     ///
     /// The catcher remains active while an exit animation is running.
+
     pub fn catcher(monitor: &Monitor) -> LayerWindow {
         let active_panel = {
             let panels = Self::read();
 
-            let matches_monitor = panels
-                .monitor
-                .as_deref()
-                .is_none_or(|name| name == monitor.name);
-
-            if !matches_monitor {
-                None
-            } else {
-                let is_active = |id: usize| {
-                    let is_open = panels.open.get(&id).copied().unwrap_or(false);
-
-                    let is_exiting = panels
-                        .motions
-                        .get(&id)
-                        .is_some_and(|motion| motion.is_exiting() && !motion.is_finished());
-
-                    is_open || is_exiting
+            let is_active = |id: &str| {
+                let Some(panel) = panels.panels.get(id) else {
+                    return false;
                 };
 
-                if is_active(panels.id) {
-                    Some(panels.id)
-                } else {
-                    panels
-                        .open
-                        .iter()
-                        .find_map(|(&id, &is_open)| (is_open && is_active(id)).then_some(id))
-                        .or_else(|| {
-                            panels.motions.iter().find_map(|(&id, motion)| {
-                                (motion.is_exiting() && !motion.is_finished()).then_some(id)
-                            })
-                        })
+                let matches_monitor = panel
+                    .monitor
+                    .as_ref()
+                    .is_none_or(|name| name == &monitor.name);
+
+                if !matches_monitor {
+                    return false;
                 }
-            }
+
+                let is_exiting = panels
+                    .motions
+                    .get(id)
+                    .is_some_and(|motion| motion.is_exiting() && !motion.is_finished());
+
+                panel.status == PanelStatus::Open || is_exiting
+            };
+
+            // Prefer the explicitly active panel.
+            panels
+                .active_id
+                .as_deref()
+                .filter(|id| is_active(id))
+                .map(str::to_owned)
+                .or_else(|| {
+                    // Otherwise, find another panel that is still exiting.
+                    panels
+                        .motions
+                        .iter()
+                        .find(|(id, motion)| {
+                            motion.is_exiting() && !motion.is_finished() && is_active(id.as_str())
+                        })
+                        .map(|(id, _)| id.clone())
+                })
         };
 
         let Some(panel_id) = active_panel else {
@@ -79,7 +85,7 @@ impl Panels {
                     .height(Parent)
                     .fill(Color::TRANSPARENT)
                     .on_click(move |_| {
-                        Self::close(panel_id);
+                        Self::close(panel_id.as_str());
                     }),
             )
     }

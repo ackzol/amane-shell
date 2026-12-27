@@ -1,5 +1,5 @@
 use amane_panels::animations::AnimationPreset;
-use amane_theme::ThemeMode;
+use amane_theme::{ ThemeMode, ThemeVariant};
 use serde::{Deserialize, Serialize};
 
 use std::{
@@ -73,17 +73,28 @@ pub enum ShaderSelection {
     Custom,
 }
 
-// ============================================================
-// Theme Variant
-// ============================================================
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct ShaderValue {
+    pub x: f32,
+    pub y: f32,
+    pub z: f32,
+    pub w: f32,
+}
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "PascalCase")]
-pub enum ThemeVariant {
-    Light,
+impl ShaderValue {
+    pub const fn new(x: f32, y: f32, z: f32, w: f32) -> Self {
+        Self { x, y, z, w }
+    }
 
-    #[default]
-    Dark,
+    pub const fn into_array(self) -> [f32; 4] {
+        [self.x, self.y, self.z, self.w]
+    }
+}
+
+impl Default for ShaderValue {
+    fn default() -> Self {
+        Self::new(0.0, 0.0, 0.0, 0.0)
+    }
 }
 
 // ============================================================
@@ -590,43 +601,38 @@ impl Default for AnimationConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ShaderConfig {
-    /// Whether WGSL shader rendering is enabled.
-    pub use_shader: bool,
-
-    /// Rendering mode.
-    #[serde(rename = "type")]
-    pub r#type: ShaderThemeType,
-
-    /// Built-in shader selection or Custom.
-    pub shader: ShaderSelection,
-
-    /// Light or Dark theme variant.
-    pub theme: ThemeVariant,
-
-    /// Custom WGSL shader path.
-    pub path: Option<PathBuf>,
-
-    /// Shader opacity.
-    pub opacity: f32,
-
-    /// Background blur.
     pub blur: bool,
+    pub opacity: f32,
+    pub path: Option<PathBuf>,
+    pub shader: ShaderSelection,
+    pub theme: ThemeVariant,
+    pub r#type: ShaderThemeType,
+    pub use_shader: bool,
+    pub values: Vec<ShaderValue>,
 }
 
 impl Default for ShaderConfig {
     fn default() -> Self {
         Self {
-            use_shader: false,
-            r#type: ShaderThemeType::Solid,
+            blur: true,
+            opacity: 1.0,
+            path: None,
             shader: ShaderSelection::Glass,
             theme: ThemeVariant::Dark,
-            path: None,
-            opacity: 1.0,
-            blur: true,
+            r#type: ShaderThemeType::Solid,
+            use_shader: false,
+            values: vec![
+                ShaderValue::new(0.075, 0.085, 0.105, 0.76),
+                ShaderValue::new(0.20, 0.23, 0.28, 0.65),
+                ShaderValue::new(0.75, 0.82, 0.95, 0.075),
+                ShaderValue::new(0.85, 0.90, 1.00, 0.11),
+                ShaderValue::new(0.48, 0.56, 0.70, 0.12),
+                ShaderValue::new(0.055, 0.018, 0.0, 0.0),
+                ShaderValue::new(1.4, 0.35, 0.12, 8.0),
+            ],
         }
     }
 }
-
 // ============================================================
 // Appearance Configuration
 // ============================================================

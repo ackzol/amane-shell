@@ -6,6 +6,7 @@ use std::{
 };
 
 use super::*;
+use amane_theme::{ ThemeVariant};
 use amane_panels::AnimationPreset;
 use std::time::Duration;
 static TEMP_ID: AtomicUsize = AtomicUsize::new(0);

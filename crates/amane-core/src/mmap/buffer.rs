@@ -1,4 +1,3 @@
-
 use super::mapped::{MapError, MappedRegion};
 
 #[derive(Debug, thiserror::Error)]
@@ -110,8 +109,7 @@ impl Buffer {
             return None;
         }
 
-        let offset = y as usize * self.stride
-            + x as usize * Self::CHANNELS;
+        let offset = y as usize * self.stride + x as usize * Self::CHANNELS;
 
         let bytes = self.as_bytes();
 
@@ -123,21 +121,14 @@ impl Buffer {
         ])
     }
 
-    pub fn set_pixel(
-        &mut self,
-        x: u32,
-        y: u32,
-        rgba: [u8; 4],
-    ) -> bool {
+    pub fn set_pixel(&mut self, x: u32, y: u32, rgba: [u8; 4]) -> bool {
         if x >= self.width || y >= self.height {
             return false;
         }
 
-        let offset = y as usize * self.stride
-            + x as usize * Self::CHANNELS;
+        let offset = y as usize * self.stride + x as usize * Self::CHANNELS;
 
-        self.as_bytes_mut()[offset..offset + 4]
-            .copy_from_slice(&rgba);
+        self.as_bytes_mut()[offset..offset + 4].copy_from_slice(&rgba);
 
         true
     }

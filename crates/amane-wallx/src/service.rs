@@ -214,7 +214,7 @@ impl WallX {
                 .map_err(|_| WallXError::StatePoisoned)?
                 .current = Some(id.to_owned());
         }
-        
+
         Ok(wallpaper)
     }
 

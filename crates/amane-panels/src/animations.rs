@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use amane::Easing;
 
-use super::animation::AnimationFrame;
+use super::motion::AnimationFrame;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnimationPreset {
