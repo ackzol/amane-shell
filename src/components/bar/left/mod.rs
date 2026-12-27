@@ -10,7 +10,7 @@ use crate::bar::Bar;
 
 use amane_panels::{
     Panels,
-    animation::{AnimationFrame, PanelAnimationConfig},
+    motion::{AnimationFrame, PanelAnimationConfig},
     overlay::{Region, RegionMargin},
 };
 

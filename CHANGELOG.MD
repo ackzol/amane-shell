@@ -2,144 +2,201 @@
 
 All notable changes to Amane are documented in this file.
 
-This changelog tracks ongoing development progress, including new features, improvements, bug fixes, configuration changes, performance optimizations, and testing status.
+This changelog tracks development progress, including new features, architectural improvements, bug fixes, configuration updates, and API changes.
 
 ---
 
-## [0.1.02] – Unreleased
+## [0.1.3] – Unreleased
 
 **Branch:** `dev`  
 **Status:** In Development
 
-## Overview of Version 0.1.02
+## Overview of Version 0.1.3
 
-This version focuses on improving Amane's internal architecture, introducing the WallX wallpaper launcher, implementing native wallpaper management through Amane's layer system, and reducing resource consumption.
+This release focuses on refactoring Amane's internal architecture, improving panel lifecycle management, introducing a more structured panel state system, and centralizing shader configuration.
+
+The release also improves integration between the desktop Bar, System panel, WallX wallpaper management, and Amane's IPC system.
 
 ### Added
 
-- **amane-wallx:** Implemented the WallX wallpaper launcher with animation support and predefined animation presets. Animation behaviour has not yet been fully tested.
-- **amane-core:** Introduced core modules for centralized logging and memory mapping operations.
-- **Wally Component (`src/components/wally`):** Implemented wallpaper management and wallpaper changing through an Amane layer window, with IPC integration.
-- **Wallpaper Management:** Added integration between Wally, WallX, and Amane's background layer system.
+- **Panel Registration:** Introduced panel registration and unregistration with unique string-based identifiers.
+- **Panel State Management:** Added independent runtime state for registered panels.
+- **Panel Details:** Introduced `PanelDetails` for retrieving panel information, including visibility, monitor association, memory state, version, and animation status.
+- **Panel Versioning:** Added individual panel version tracking and version increment operations.
+- **Panel Memory State:** Introduced `PanelMemory` to represent panel memory lifecycle status.
+- **Panel Status:** Added explicit `Open` and `Close` states through `PanelStatus`.
+- **Panel Identifier Generation:** Added random 12-character alphanumeric panel identifiers.
+- **Panels IPC:** Introduced a dedicated IPC module for panel-related operations.
+- **Panel Lifecycle:** Separated panel lifecycle management from the previous centralized implementation.
+- **Panel Motion:** Introduced a dedicated motion module for panel animation handling.
+- **Shader Source:** Added `ShaderSource` for managing shader source definitions.
+- **Shader Presets:** Introduced centralized shader presets:
+  - Glass
+  - Blur
+  - Wave
+- **Shader Values:** Added `ShaderValue` for managing configurable four-component shader parameters.
+- **Amane Core:** Added the `rectangle` module and integrated the Amane framework dependency.
 
 ### Changed
 
-- Refactored selected internal components and adjusted parts of the project architecture.
-- Improved the wallpaper management workflow and its integration with Amane's IPC system.
-- Updated internal implementations to support the new core and WallX modules.
+#### Panel Architecture
 
-### Performance & Optimization
+- Refactored the panel management architecture.
+- Replaced integer-based panel identifiers with string-based identifiers.
+- Reorganized panel state storage using `HashMap<String, PanelState>`.
+- Changed panel visibility and monitor association to use individual panel state.
+- Introduced active panel tracking through `active_id`.
+- Updated the `Panel` trait to use string identifiers.
+- Updated panel operations to accept monitor names instead of `Monitor` references.
+- Refactored panel visibility queries and monitor-specific rendering.
+- Improved click-catcher selection to prioritize the active panel while supporting panels running exit animations.
+- Separated panel animations, lifecycle operations, IPC, and state management into dedicated modules.
+- Updated public exports for panel state and runtime information.
 
-#### Version 0.1.01 – Initial Performance Observations
+#### Configuration & Theme
 
-- **WallX:** Identified significant memory and CPU consumption during wallpaper discovery and rendering.
-- Tested with approximately **1,291 wallpapers**.
-- RAM usage reached approximately **5.8+ GB**.
-- CPU utilization reached approximately **98%**.
-- Wallpaper scanning, thumbnail loading, and rendering required further optimization.
+- Moved `ThemeVariant` into the `amane-theme` crate.
+- Introduced `ShaderValue` with constructor and array conversion support.
+- Extended `ShaderConfig` with configurable shader values.
+- Centralized shader preset selection and shader source management.
+- Updated the default shader configuration.
+- Added predefined values for the Glass shader preset.
+- Updated configuration tests to use the shared theme variant.
 
-#### Version 0.1.02 – Performance Improvements
+#### Desktop Bar & System Panel
 
-- **WallX:** Significant improvements in resource consumption during wallpaper discovery and rendering.
-- Tested with approximately **1,291 wallpapers**.
-- RAM usage reduced to approximately **168 MB**.
-- CPU utilization reduced to approximately **8–12%**.
-- Virtual memory usage measured at approximately **980+ MB**.
+- Refactored the desktop Bar background implementation.
+- Removed the previous hardcoded shader file path.
+- Integrated the shared shader configuration system.
+- Added support for configurable shader presets and custom shader paths.
+- Added shader path validation before passing shader files to the renderer.
+- Updated the System panel to use the same background configuration as the desktop Bar.
+- Improved System panel interaction through the new panel state API.
 
-**Current Optimization Tasks:**
+#### WallX & Wally
 
-- Investigate memory retention after closing `LayerWindow`.
-- Improve memory cleanup and resource lifecycle management.
-- Reduce unnecessary allocations during wallpaper discovery and rendering.
-- Optimize image decoding, thumbnail caching, and rendering.
-- Investigate virtual memory consumption and memory mapping behaviour.
-- Improve resource handling when opening and closing layer windows repeatedly.
+- Refactored Wally's internal state organization.
+- Introduced a dedicated Wally state module.
+- Added a dedicated Wally IPC module.
+- Updated wallpaper browser integration to use the WallX state types.
+- Reorganized wallpaper surface management.
+- Updated panel animation imports to use the new motion module.
+- Exposed the WallX animation module through the crate's public API.
+- Improved desktop background implementation and removed temporary debug output.
+- Updated application window registration to use dedicated callbacks.
 
-### Fixed
+#### Application Runtime
 
-- **Wally:** Fixed wallpaper changing functionality.
-- **WallX:** Fixed wallpaper application through the wallpaper launcher.
-- Improved the integration between wallpaper selection and wallpaper application.
+- Reorganized desktop window initialization.
+- Updated registration of the panel catcher, screen mask, desktop Bar, wallpaper background, System panel, About panel, and WallX launcher.
+- Added a dedicated `Panels` IPC endpoint.
+- Updated WallX IPC registration.
+- Improved separation between application startup and individual component callbacks.
 
-### Testing
+### Fixed & Improved
 
-- [x] Cargo dependency resolution using Git dependencies.
-- [x] Project startup from the new directory.
-- [x] Configuration loading from the new project location.
-- [x] Wallpaper discovery.
-- [x] IPC command execution.
-- [x] Theme and shader rendering.
-- [ ] Wallpaper thumbnail rendering.
-- [ ] Layout rendering (Grid, Horizontal, Vertical, Collage, Side Angle).
-- [ ] Column and item spacing configuration.
-- [ ] Wallpaper selection and application.
-- [ ] Wallpaper transitions.
-- [ ] Panel animations and animation presets.
-- [ ] Monitor-specific panel visibility.
-- [ ] Primary output detection.
-- [ ] Large wallpaper collection performance and stability.
-- [ ] Memory cleanup after closing `LayerWindow`.
-- [ ] Repeated layer window opening and closing.
-- [ ] Runtime stability.
+- Removed hardcoded shader paths from the desktop Bar.
+- Added validation for shader file paths before GPU shader loading.
+- Removed temporary wallpaper background debug output.
+- Improved panel-specific monitor visibility checks.
+- Improved active panel selection during exit animations.
+- Updated panel window interactions to work with string-based identifiers.
+- Improved internal module organization and dependency integration.
+- Applied formatting and import cleanup across modified modules.
 
-**Implementation Status:** Core implementations are in place. Further testing, performance optimization, and stability verification are pending.
+### API & Compatibility Notes
+
+- Panel identifiers have changed from `usize` to `String`.
+- Panel operations now use monitor names (`&str`) rather than `Monitor` references.
+- Panel state is now based on registered `PanelState` instances.
+- Animation types have moved from the previous `animation` module into `motion`.
+- `ThemeVariant` is now provided by `amane-theme`.
+- Shader configuration now includes a `values` field.
+
+Existing integrations using the previous panel API or configuration structures may require updates.
+
+### Unknown Issues
+
+- About Panel: The dropdown component is not yet implemented. Its current behaviour may cause errors or incomplete interactions or the system become *Panic*.
+
+### Testing & Verification
+
+The supplied changes show implementation and refactoring work, but do not establish that all runtime behavior has been verified.
+
+- [ ] Verify panel registration and unregistration.
+- [ ] Verify unique panel identifier generation.
+- [ ] Verify panel state transitions.
+- [ ] Verify active panel tracking.
+- [ ] Verify multiple panels across different monitors.
+- [ ] Verify panel version tracking.
+- [ ] Verify panel memory lifecycle handling.
+- [ ] Verify panel IPC commands.
+- [ ] Verify panel opening and closing animations.
+- [ ] Verify shader preset rendering (Glass, Blur, Wave).
+- [ ] Verify custom WGSL shader loading.
+- [ ] Verify shader configuration serialization and deserialization.
+- [ ] Verify shared backgrounds between Bar and System panel.
+- [ ] Verify WallX and Wally integration.
+- [ ] Verify application startup and component callbacks.
+- [ ] Run workspace compilation and test suites.
+- [ ] Verify runtime stability and resource cleanup.
+
+**Implementation Status:** Major architectural and component-level refactoring has been introduced. Runtime verification, API compatibility checks, and stability testing remain ongoing.
 
 ---
 
 ## Commit Messages
 
-### [0.1.0]
-`feat(wallx): introduce wallpaper launcher service and window`
+Suggested commit messages for this release:
 
-### [0.1.01]
-`feat(wallx): implement wallpaper launcher service and window`
+### [0.1.3]
 
-### [0.1.02]
-`feat(core): introduce logging and memory mapping modules`
+`refactor(panels): redesign panel state and lifecycle management`
 
 Additional changes:
 
-- `feat(wallx): implement wallpaper launcher with animation presets`
-- `feat(wally): integrate wallpaper management with Amane layer and IPC`
-- `perf(wallx): reduce memory and CPU consumption during wallpaper discovery`
+- `feat(panels): introduce panel registration and runtime details`
+- `refactor(panels): separate lifecycle, IPC and motion modules`
+- `feat(panels): add string-based panel identifiers`
+- `refactor(config): centralize shader configuration and values`
+- `feat(theme): introduce shader source and preset management`
+- `refactor(bar): integrate configurable shader backgrounds`
+- `refactor(wally): reorganize wallpaper state and IPC`
+- `refactor(app): reorganize desktop component initialization`
+- `refactor(core): introduce rectangle module`
 
 ---
 
 ## Development Notes
 
-### [0.1.01]
+### [0.1.3]
 
-- Unreleased development snapshot from the `dev` branch.
-- WallX wallpaper launcher implementation introduced.
-- Large wallpaper collections caused significant memory and CPU consumption.
-- Performance optimization and memory management remained ongoing tasks.
-- Some features and configuration options were subject to change.
-- No stability or compatibility guarantees were provided.
+- Panel architecture redesigned around independent registered panel states.
+- Panel runtime information made accessible through structured details.
+- Panel lifecycle and animation responsibilities separated.
+- Shader configuration moved toward a centralized implementation.
+- Desktop Bar and System panel integrated with shared shader configuration.
+- Wally and WallX internal organization updated.
+- API changes introduced; existing integrations may require migration.
+- Runtime testing and stability verification remain ongoing.
 
-### [0.1.02]
 
-- Investigate and resolve memory retention when closing `LayerWindow`.
-- Improve memory management and resource cleanup across window lifecycles.
-- Introduce native wallpaper transitions through Amane.
-- Explore object-aware image transitions:
-  - Detect objects or regions within the wallpaper image.
-  - Generate outlines around detected objects.
-  - Apply visual effects during wallpaper transitions.
-- Further optimize wallpaper rendering and resource consumption.
-- Improve overall performance and runtime stability.
 
 ---
 
 ## Upcoming Development
 
-The following features and improvements are planned for future development and are not part of the current completed implementation.
+The following areas remain candidates for future development:
 
-- **Wallpaper Management:** Further refine and optimize the wallpaper implementation.
-- **Wallpaper Transitions:** Develop and test native transition effects through Amane.
-- **Wallpaper Scheduling:** Introduce the ability to hold or maintain a selected wallpaper for a configurable period before changing it.
-- **Configuration:** Review and refine TOML, Lua, and JSON configuration support.
-- **Niri Support:** Continue configuration and integration work for Niri.
-- **Bar:** Begin development and refinement of the Amane bar, including its components.
-- **Optimization:** Continue improving memory management, rendering performance, and resource lifecycle handling.
+- **Panel Memory Management:** Improve memory allocation, retention, and cleanup across panel lifecycles.
+- **Panel Lifecycle:** Refine registration, activation, deactivation, and unregistration.
+- **Panel Animations:** Continue improving animation behavior and transition handling.
+- **Shader System:** Expand shader presets and custom shader configuration.
+- **WallX:** Continue wallpaper rendering and resource optimization.
+- **Configuration:** Improve configuration validation, migration, and compatibility.
+- **Niri Support:** Continue compositor integration and configuration work.
+- **Desktop Bar:** Further refine the Bar and its individual components.
+- **Testing:** Expand unit and integration test coverage.
+- **Performance:** Continue reducing unnecessary allocations and improving resource lifecycle management.
 
-**Note:** Wallpaper-related improvements and transition implementation are temporarily deferred while other architectural and component-level development tasks are prioritized.
+**Note:** Features listed under Upcoming Development are planned or ongoing work and should not be considered completed in this release.

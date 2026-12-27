@@ -9,3 +9,5 @@ description = "Panel management and window lifecycle for Amane."
 [dependencies]
 amane = { git = "https://github.com/MystiaFin/amane.git" }
 amane-theme.workspace = true
+amane-core.workspace = true
+rand = "0.10.5"

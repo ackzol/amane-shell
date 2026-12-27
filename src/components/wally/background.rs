@@ -1,8 +1,6 @@
-use amane::{
-    Image, Layer, LayerWindow, Monitor, Rectangle, Service, Zone,
-};
+use amane::{Image, Layer, LayerWindow, Monitor, Rectangle, Service, Zone};
 
-use super::service::WallpaperSurface;
+use super::state::WallpaperSurface;
 
 const WALLPAPER_BACKGROUND_NAMESPACE: &str = "amane-wallx-background";
 
@@ -18,9 +16,7 @@ pub fn window(monitor: &Monitor) -> LayerWindow {
     if let Some(path) = path.filter(|path| path.is_file()) {
         background = background.fill(Image::cover(path));
     }
-    
-    println!("{} , {}",monitor.width, monitor.height);
-    
+
     LayerWindow::new()
         .width(monitor.width as f32)
         .height(monitor.height as f32)

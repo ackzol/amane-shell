@@ -1,3 +1,9 @@
+mod collage;
+mod grid;
+mod horizontal;
+mod side_angle;
+mod vertical;
+
 use amane::{
     Center, Color, Column, Image, LayerWindow, Monitor, Parent, Pointer, Rectangle, Row,
     ScrollArea, Service, Text, TextInput, Widget, children,
@@ -5,21 +11,20 @@ use amane::{
 
 use amane_panels::{
     Panels,
-    animation::{AnimationFrame, PanelAnimationConfig},
+    motion::{AnimationFrame, PanelAnimationConfig},
     overlay::{Region, RegionMargin},
 };
 
-use super::Wallpaper;
 use super::browser::{WALLPAPERS_PER_PAGE, WallpaperBrowser};
-use super::service::{WallX, WallpaperSurface};
-use amane_core::logging::{error, info};
+use super::state::WallX;
+use amane_wallx::state::Wallpaper;
+
+use amane_core::logging::error;
 use amane_service::config::{Config, ConfigService, PanelTheme, WallpaperLayout};
 
 // ============================================================
 // Constants
 // ============================================================
-
-const WALLPAPER_PANEL_ID: usize = 2;
 
 const WALLPAPER_PANEL_SIZE: (f32, f32) = (840.0, 600.0);
 const WALLPAPER_PANEL_NAMESPACE: &str = "amane-wallpaper-launcher";
@@ -27,26 +32,8 @@ const WALLPAPER_PANEL_NAMESPACE: &str = "amane-wallpaper-launcher";
 const PANEL_PADDING: f32 = 18.0;
 const PANEL_GAP: f32 = 12.0;
 
-// Grid
-const GRID_COLUMNS: usize = 5;
-
-const CARD_WIDTH: f32 = 140.0;
-const CARD_HEIGHT: f32 = 100.0;
-
-const CARD_GAP: f32 = 12.0;
-
-// Horizontal
-const HORIZONTAL_CARD_WIDTH: f32 = 280.0;
-const HORIZONTAL_CARD_HEIGHT: f32 = 200.0;
-
-// Collage
-const COLLAGE_LARGE_WIDTH: f32 = 280.0;
-const COLLAGE_SMALL_WIDTH: f32 = 140.0;
-const COLLAGE_CARD_HEIGHT: f32 = 100.0;
-
-// Appearance
+// Card appearance
 const CARD_RADIUS: f32 = 5.0;
-const CARD_BACKGROUND: &str = "#20232C";
 const IMAGE_PLACEHOLDER: &str = "#28242B";
 
 // ============================================================
@@ -66,8 +53,8 @@ impl WallX {
     // Animation
     // --------------------------------------------------------
 
-    pub fn animation_frame() -> AnimationFrame {
-        Panels::motion_frame(WALLPAPER_PANEL_ID).unwrap_or_default()
+    pub fn animation_frame(&self) -> AnimationFrame {
+        Panels::motion_frame(self.id.as_str()).unwrap_or_default()
     }
 
     // --------------------------------------------------------
@@ -86,23 +73,28 @@ impl WallX {
     // Window
     // --------------------------------------------------------
 
-    pub fn window(monitor: &Monitor) -> LayerWindow {
-        Self::panel_window(monitor).unwrap_or_else(|| Panels::hidden(WALLPAPER_PANEL_NAMESPACE))
+    pub fn window(&self, monitor: &Monitor) -> LayerWindow {
+        self.panel_window(monitor)
+            .unwrap_or_else(|| Panels::hidden(WALLPAPER_PANEL_NAMESPACE))
     }
 
-    pub fn panel_window(monitor: &Monitor) -> Option<LayerWindow> {
-        if !Self::is_shown(monitor) {
+    pub fn window_callback(monitor: &Monitor) -> LayerWindow {
+        Self::instance().window(monitor)
+    }
+
+    pub fn panel_window(&self, monitor: &Monitor) -> Option<LayerWindow> {
+        if !self.is_shown(monitor) {
             return None;
         }
 
         let config: Config = ConfigService::load();
 
         Panels::set_animation(
-            WALLPAPER_PANEL_ID,
+            self.id.as_str(),
             PanelAnimationConfig::new(config.animation_preset(), config.animation_duration()),
         );
 
-        let frame = Self::animation_frame();
+        let frame = self.animation_frame();
 
         let mut panel = Rectangle::new()
             .width(Parent)
@@ -144,7 +136,6 @@ impl WallX {
     // ========================================================
 
     fn content(config: &Config) -> Column {
-        // Subscribe to WallX and browser state.
         let _wallx = WallX::read();
 
         let browser = WallpaperBrowser::read();
@@ -248,10 +239,6 @@ impl WallX {
 
         let pagination = Self::pagination(page, pages);
 
-        // IMPORTANT:
-        // Column = vertical arrangement.
-        // Row was previously causing your content layout issue.
-
         Column::new(children![header, search, actions, gallery, pagination,])
             .width(Parent)
             .height(Parent)
@@ -309,7 +296,7 @@ impl WallX {
             Err(error) => error!("WallX reload: {error}"),
         });
 
-        Row::new(children![previous, next, random, reload,])
+        Row::new(children![previous, next, random, reload])
             .width(Parent)
             .gap(8.0)
             .align(Center)
@@ -354,140 +341,16 @@ impl WallX {
 
     fn gallery(wallpapers: &[Wallpaper], layout: WallpaperLayout) -> Column {
         match layout {
-            WallpaperLayout::Grid => Self::grid(wallpapers),
-            WallpaperLayout::Horizontal => Self::horizontal(wallpapers),
-            WallpaperLayout::Vertical => Self::vertical(wallpapers),
-            WallpaperLayout::Collage => Self::collage(wallpapers),
-            WallpaperLayout::SideAngle => Self::side_angle(wallpapers),
+            WallpaperLayout::Grid => grid::build(wallpapers),
+            WallpaperLayout::Horizontal => horizontal::build(wallpapers),
+            WallpaperLayout::Vertical => vertical::build(wallpapers),
+            WallpaperLayout::Collage => collage::build(wallpapers),
+            WallpaperLayout::SideAngle => side_angle::build(wallpapers),
         }
     }
 
     // ========================================================
-    // Grid
-    // ========================================================
-
-    fn grid(wallpapers: &[Wallpaper]) -> Column {
-        let mut rows: Vec<Box<dyn Widget>> = Vec::new();
-
-        for chunk in wallpapers.chunks(GRID_COLUMNS) {
-            let mut cards: Vec<Box<dyn Widget>> = Vec::new();
-
-            for wallpaper in chunk {
-                cards.push(Self::card(wallpaper, CARD_WIDTH, CARD_HEIGHT, 0.0, false));
-            }
-
-            rows.push(Box::new(Row::new(cards).gap(CARD_GAP).align(Center)));
-        }
-
-        Column::new(rows).width(Parent).gap(CARD_GAP)
-    }
-
-    // ========================================================
-    // Horizontal
-    // ========================================================
-
-    fn horizontal(wallpapers: &[Wallpaper]) -> Column {
-        let mut rows: Vec<Box<dyn Widget>> = Vec::new();
-
-        for chunk in wallpapers.chunks(2) {
-            let mut cards: Vec<Box<dyn Widget>> = Vec::new();
-
-            for wallpaper in chunk {
-                cards.push(Self::card(
-                    wallpaper,
-                    HORIZONTAL_CARD_WIDTH,
-                    HORIZONTAL_CARD_HEIGHT,
-                    0.0,
-                    true,
-                ));
-            }
-
-            rows.push(Box::new(Row::new(cards).gap(CARD_GAP).align(Center)));
-        }
-
-        Column::new(rows).width(Parent).gap(CARD_GAP)
-    }
-
-    // ========================================================
-    // Vertical
-    // ========================================================
-
-    fn vertical(wallpapers: &[Wallpaper]) -> Column {
-        let mut cards: Vec<Box<dyn Widget>> = Vec::new();
-
-        for wallpaper in wallpapers {
-            cards.push(Self::card(
-                wallpaper,
-                HORIZONTAL_CARD_WIDTH,
-                HORIZONTAL_CARD_HEIGHT,
-                0.0,
-                true,
-            ));
-        }
-
-        Column::new(cards).width(Parent).gap(CARD_GAP)
-    }
-
-    // ========================================================
-    // Collage
-    // ========================================================
-
-    fn collage(wallpapers: &[Wallpaper]) -> Column {
-        let mut rows: Vec<Box<dyn Widget>> = Vec::new();
-
-        for (row_index, chunk) in wallpapers.chunks(3).enumerate() {
-            let mut cards: Vec<Box<dyn Widget>> = Vec::new();
-
-            for (position, wallpaper) in chunk.iter().enumerate() {
-                let large = position == 0 && row_index % 2 == 0;
-
-                let width = if large {
-                    COLLAGE_LARGE_WIDTH
-                } else {
-                    COLLAGE_SMALL_WIDTH
-                };
-
-                cards.push(Self::card(
-                    wallpaper,
-                    width,
-                    COLLAGE_CARD_HEIGHT,
-                    0.0,
-                    false,
-                ));
-            }
-
-            rows.push(Box::new(Row::new(cards).gap(CARD_GAP).align(Center)));
-        }
-
-        Column::new(rows).width(Parent).gap(CARD_GAP)
-    }
-
-    // ========================================================
-    // Side Angle
-    // ========================================================
-
-    fn side_angle(wallpapers: &[Wallpaper]) -> Column {
-        let mut rows: Vec<Box<dyn Widget>> = Vec::new();
-
-        for (row_index, chunk) in wallpapers.chunks(GRID_COLUMNS).enumerate() {
-            let mut cards: Vec<Box<dyn Widget>> = Vec::new();
-
-            for (column_index, wallpaper) in chunk.iter().enumerate() {
-                let index = row_index * GRID_COLUMNS + column_index;
-
-                let angle = if index % 2 == 0 { -2.0 } else { 2.0 };
-
-                cards.push(Self::card(wallpaper, CARD_WIDTH, CARD_HEIGHT, angle, false));
-            }
-
-            rows.push(Box::new(Row::new(cards).gap(CARD_GAP).align(Center)));
-        }
-
-        Column::new(rows).width(Parent).gap(16.0)
-    }
-
-    // ========================================================
-    // Wallpaper Card
+    // Shared Wallpaper Card
     // ========================================================
 
     fn card(
@@ -549,8 +412,6 @@ impl WallX {
 
         let applied = WallX::current().is_some_and(|item| item.id == wallpaper.id);
 
-        let wallpaper_id = wallpaper.id.clone();
-
         let status = if applied {
             Some("APPLIED")
         } else if selected {
@@ -559,31 +420,29 @@ impl WallX {
             None
         };
 
-
         // ----------------------------------------------------
         // Card
         // ----------------------------------------------------
 
-        let card = 
-            Row::new(children![
-                thumbnail,
-                Rectangle::new()
-                    .width(Parent)
-                    .height(Parent)
-                    .align_child(Center, Center)
-                    .child(
-                        Column::new(children![
-                            name,
-                            if let Some(status) = status {
-                                Text::new(status).size(9.0).color("#60A5FA".into())
-                            } else {
-                                Text::new("").size(1.0)
-                            },
-                        ])
-                        .gap(4.0),
-                    ),
-            ])
-            .gap(10.0);
+        let card = Row::new(children![
+            thumbnail,
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .align_child(Center, Center)
+                .child(
+                    Column::new(children![
+                        name,
+                        if let Some(status) = status {
+                            Text::new(status).size(9.0).color("#60A5FA".into())
+                        } else {
+                            Text::new("").size(1.0)
+                        },
+                    ])
+                    .gap(4.0),
+                ),
+        ])
+        .gap(10.0);
 
         Box::new(card)
     }
@@ -625,7 +484,7 @@ impl WallX {
         .size(11.0)
         .color("#B7BDCA".into());
 
-        Row::new(children![previous, indicator, next,])
+        Row::new(children![previous, indicator, next])
             .width(Parent)
             .gap(14.0)
             .align(Center)

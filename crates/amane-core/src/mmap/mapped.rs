@@ -1,9 +1,8 @@
-
 use core::ffi::c_void;
 use core::ptr::NonNull;
 
 use rustix::io::Errno;
-use rustix::mm::{mmap_anonymous, munmap, MapFlags, ProtFlags};
+use rustix::mm::{MapFlags, ProtFlags, mmap_anonymous, munmap};
 
 #[derive(Debug, thiserror::Error)]
 pub enum MapError {
@@ -40,8 +39,7 @@ impl MappedRegion {
             )?
         };
 
-        let ptr = NonNull::new(ptr.cast::<u8>())
-            .ok_or(MapError::NullAddress)?;
+        let ptr = NonNull::new(ptr.cast::<u8>()).ok_or(MapError::NullAddress)?;
 
         Ok(Self { ptr, len })
     }
@@ -68,16 +66,12 @@ impl MappedRegion {
 
     #[inline]
     pub fn as_slice(&self) -> &[u8] {
-        unsafe {
-            core::slice::from_raw_parts(self.ptr.as_ptr(), self.len)
-        }
+        unsafe { core::slice::from_raw_parts(self.ptr.as_ptr(), self.len) }
     }
 
     #[inline]
     pub fn as_mut_slice(&mut self) -> &mut [u8] {
-        unsafe {
-            core::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len)
-        }
+        unsafe { core::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
     }
 
     pub fn fill(&mut self, value: u8) {
@@ -88,9 +82,7 @@ impl MappedRegion {
 impl Drop for MappedRegion {
     fn drop(&mut self) {
         // The mapping is released exactly once by its owner.
-        let _ = unsafe {
-            munmap(self.ptr.as_ptr().cast::<c_void>(), self.len)
-        };
+        let _ = unsafe { munmap(self.ptr.as_ptr().cast::<c_void>(), self.len) };
     }
 }
 

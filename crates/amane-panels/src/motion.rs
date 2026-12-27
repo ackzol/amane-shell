@@ -75,11 +75,19 @@ impl Blend for AnimationFrame {
     }
 }
 
+// ---------------------------------------------------------
+// Animation Direction
+// ---------------------------------------------------------
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AnimationDirection {
     In,
     Out,
 }
+
+// ---------------------------------------------------------
+// Panel Animation
+// ---------------------------------------------------------
 
 pub struct PanelAnimation {
     pub preset: AnimationPreset,
@@ -150,13 +158,9 @@ impl PanelAnimation {
         self.progress() >= 1.0
     }
 
-    /// Reverses the animation from its current interpolated frame.
-    ///
-    /// The remaining duration is proportional to the unfinished
-    /// portion of the current animation.
+    /// Reverses the animation from its current frame.
     pub fn reverse(&mut self) {
         let current = self.sample();
-
         let progress = self.progress();
 
         if progress >= 1.0 {
@@ -167,6 +171,7 @@ impl PanelAnimation {
 
         let (target, direction, easing) = match self.direction {
             AnimationDirection::In => (spec.hidden, AnimationDirection::Out, spec.easing_out),
+
             AnimationDirection::Out => (spec.visible, AnimationDirection::In, spec.easing_in),
         };
 
@@ -183,6 +188,7 @@ impl PanelAnimation {
         self.duration = remaining;
     }
 
+    /// Returns normalized animation progress.
     pub fn progress(&self) -> f32 {
         self.progress_at(Instant::now())
     }
@@ -209,6 +215,10 @@ impl PanelAnimation {
     }
 }
 
+// ---------------------------------------------------------
+// Animation Configuration
+// ---------------------------------------------------------
+
 #[derive(Debug, Clone, Copy)]
 pub struct PanelAnimationConfig {
     pub preset: AnimationPreset,
@@ -230,49 +240,59 @@ impl Default for PanelAnimationConfig {
     }
 }
 
+// ---------------------------------------------------------
+// Panels Animation Integration
+// ---------------------------------------------------------
+
 impl super::Panels {
+    /// Starts a new animation.
     pub(super) fn start_motion(
         panels: &mut Self,
-        id: usize,
+        id: &str,
         direction: AnimationDirection,
         config: PanelAnimationConfig,
     ) {
         panels.motions.insert(
-            id,
+            id.to_owned(),
             PanelAnimation::with_duration(config.preset, direction, config.duration),
         );
     }
 
-    pub fn motion_frame(id: usize) -> Option<AnimationFrame> {
+    /// Returns the current animation frame.
+    pub fn motion_frame(id: &str) -> Option<AnimationFrame> {
         let panels = Self::read();
 
-        panels.motions.get(&id).map(PanelAnimation::sample)
+        panels.motions.get(id).map(PanelAnimation::sample)
     }
 
-    pub fn motion_finished(id: usize) -> bool {
+    /// Returns whether an animation has finished.
+    pub fn motion_finished(id: &str) -> bool {
         let panels = Self::read();
 
         panels
             .motions
-            .get(&id)
+            .get(id)
             .is_some_and(PanelAnimation::is_finished)
     }
 
-    pub(super) fn configure_animation(panels: &mut Self, id: usize, config: PanelAnimationConfig) {
-        panels.animation_configs.insert(id, config);
+    /// Updates a panel's animation configuration.
+    pub(super) fn configure_animation(panels: &mut Self, id: &str, config: PanelAnimationConfig) {
+        panels.animation_configs.insert(id.to_owned(), config);
     }
 
-    pub(super) fn animation_config(panels: &Self, id: usize) -> PanelAnimationConfig {
+    /// Returns a panel's animation configuration.
+    pub(super) fn animation_config(panels: &Self, id: &str) -> PanelAnimationConfig {
         panels
             .animation_configs
-            .get(&id)
+            .get(id)
             .copied()
             .unwrap_or_default()
     }
 
+    /// Starts an animation using the panel's configured settings.
     pub(super) fn start_configured_motion(
         panels: &mut Self,
-        id: usize,
+        id: &str,
         direction: AnimationDirection,
     ) {
         let config = Self::animation_config(panels, id);

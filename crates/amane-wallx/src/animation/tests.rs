@@ -3,36 +3,23 @@ use std::{thread, time::Duration};
 use image::{DynamicImage, Rgba, RgbaImage};
 
 use super::{
-    ConfigCoord, ConfigPosition, TransitionConfig, TransitionEngine,
-    TransitionKind, TransitionType, make_transition,
+    ConfigCoord, ConfigPosition, TransitionConfig, TransitionEngine, TransitionKind,
+    TransitionType, make_transition,
     processing::{Filter, ImageProcessor},
 };
 
 /// Test loading a wallpaper from disk and preparing it for display.
 #[test]
 fn test_load_and_process_wallpaper() {
-    let path = std::env::temp_dir().join(format!(
-        "amane-wallx-test-{}.png",
-        std::process::id()
-    ));
+    let path = std::env::temp_dir().join(format!("amane-wallx-test-{}.png", std::process::id()));
 
-    let source = RgbaImage::from_pixel(
-        1920,
-        1080,
-        Rgba([30, 30, 30, 255]),
-    );
+    let source = RgbaImage::from_pixel(1920, 1080, Rgba([30, 30, 30, 255]));
 
     source.save(&path).expect("Failed to create test wallpaper");
 
-    let image = ImageProcessor::load(&path)
-        .expect("Failed to load wallpaper");
+    let image = ImageProcessor::load(&path).expect("Failed to load wallpaper");
 
-    let processed = ImageProcessor::process(
-        &image,
-        1920,
-        1080,
-        Filter::cover(),
-    );
+    let processed = ImageProcessor::process(&image, 1920, 1080, Filter::cover());
 
     assert_eq!(processed.width(), 1920);
     assert_eq!(processed.height(), 1080);

@@ -1,6 +1,7 @@
-mod actions;
-pub mod animation;
 pub mod animations;
+pub mod ipc;
+pub mod lifecycle;
+pub mod motion;
 pub mod overlay;
 pub mod position;
 mod state;
@@ -9,41 +10,41 @@ mod window;
 #[cfg(test)]
 mod tests;
 
-pub use animation::PanelAnimationConfig;
 pub use animations::AnimationPreset;
-pub use state::Panels;
+pub use motion::PanelAnimationConfig;
+pub use state::{ Panels, PanelDetails, PanelMemory, PanelState, PanelStatus};
 
-/// Common interface for Amane panels.
+use amane::{Monitor, Service};
+
 pub trait Panel {
     /// Unique panel identifier.
-    fn id(&self) -> usize;
+    fn id(&self) -> String;
 
     /// Panel name.
     fn name(&self) -> &'static str;
 
     /// Returns whether the panel is open.
     fn is_open(&self) -> bool {
-        Panels::is_open(self.id())
+        Panels::is_open(self.id().as_str())
     }
 
     /// Shows the panel on the specified monitor.
-    fn show(&self, monitor: &amane::Monitor) {
-        Panels::show(self.id(), &monitor.name);
+    fn show(&self, monitor: &str) {
+        Panels::show(self.id().as_str(), monitor);
+    }
+
+    fn shown(&self, monitor: &str) -> bool {
+        Panels::shown(self.id(), monitor) 
     }
 
     /// Closes the panel.
     fn close(&self) {
-        Panels::close(self.id());
+        Panels::close(self.id().as_str());
     }
 
     /// Toggles the panel visibility.
-    fn toggle(&self, monitor: &amane::Monitor) {
-        Panels::toggle(self.id(), &monitor.name);
-    }
-
-    /// Checks whether the panel is shown on a monitor.
-    fn shown(&self, monitor: &amane::Monitor) -> bool {
-        Panels::shown(self.id(), monitor)
+    fn toggle(&self, monitor: &str) {
+        Panels::toggle(self.id().as_str(), monitor);
     }
 
     /// Handles panel IPC commands.

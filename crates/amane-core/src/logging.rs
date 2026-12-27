@@ -1,4 +1,3 @@
-
 use std::io::Write;
 use std::sync::OnceLock;
 
@@ -50,10 +49,7 @@ pub fn init() {
 
 pub fn init_with_level(level: LogLevel) {
     LOGGER.get_or_init(|| {
-        let mut builder = Builder::from_env(
-            Env::default()
-                .filter_or("RUST_LOG", "info"),
-        );
+        let mut builder = Builder::from_env(Env::default().filter_or("RUST_LOG", "info"));
 
         builder
             .filter_level(level.into())
