@@ -1,3 +1,24 @@
-# Rust / Cargo
+# Rust
 /target/
-/Cargo.lock
+**/target/
+
+# Rust generated files
+*.rlib
+*.rmeta
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
